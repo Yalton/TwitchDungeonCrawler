@@ -118,6 +118,6 @@ mod test {
         let mut buffer = MapBuffer::new(3, 2);
         buffer.tile_mut(1, 1).map(|tile| tile.wall());
         let _ = buffer.ascii();
-        // println!("{}", buffer.ascii());
+        println!("{}", buffer.ascii());
     }
 }

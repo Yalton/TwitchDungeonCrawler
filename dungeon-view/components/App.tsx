@@ -10,7 +10,8 @@ import Bunnies from "./scenes/Bunny.tsx";
 
 function App() {
     const WS_URL = 'http://127.0.0.1:3000/websocket';
-    const [count, setCount] = useState(0)
+    const [isSignedIn, setIsSignedIn] = useState(false); // State to track if user is signed in
+    // const [count, setCount] = useState(0)
     const {} = useQuery({
         queryKey: ['repoData'],
         queryFn: () =>
@@ -29,6 +30,29 @@ function App() {
     });
 
     sendMessage("hey")
+    
+    // Example functions to handle user actions
+    const handleSignUp = () => {
+        // TODO!
+        console.log('Sign Up');
+    };
+
+    const handleSignIn = () => {
+        // TODO!
+        setIsSignedIn(true);
+        console.log('Sign In');
+    };
+
+    const handleSignOut = () => {
+        // TODO!
+        setIsSignedIn(false);
+        console.log('Sign Out');
+    };
+
+    const handlePlay = () => {
+        // TODO!
+        console.log('Play');
+    };
 
   return (
     <>
@@ -42,16 +66,18 @@ function App() {
       </div>
       <h1>Vite + React</h1>
       <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>component/App.tsx</code> and save to test HMR
-        </p>
+        {isSignedIn ? (
+          <>
+            <button onClick={handlePlay}>Play</button>
+            <button onClick={handleSignOut}>Sign Out</button>
+          </>
+        ) : (
+          <>
+            <button onClick={handleSignUp}>Sign Up</button>
+            <button onClick={handleSignIn}>Sign In</button>
+          </>
+        )}
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
       <p>
         <Bunnies />
       </p>
