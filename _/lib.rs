@@ -1,9 +1,3 @@
-// #![forbid(unsafe_code)]
-
-mod entity;
-mod layout;
-mod math;
-
 // #[derive(Debug)]
 // pub struct DungeonInner {}
 //
@@ -43,24 +37,7 @@ mod math;
 //     }
 // }
 //
-// #[derive(Debug, Clone, Eq, PartialEq, Hash)]
-// pub struct Username {
-//     inner: Arc<String>,
-// }
-//
-// impl Username {
-//     pub fn new(username: impl AsRef<str>) -> Self {
-//         let inner = Arc::new(username.as_ref().to_owned());
-//         Self { inner }
-//     }
-// }
-//
-// impl AsRef<str> for Username {
-//     fn as_ref(&self) -> &str {
-//         self.inner.as_str()
-//     }
-// }
-//
+
 // #[derive(Debug)]
 // struct CharacterInner {}
 //

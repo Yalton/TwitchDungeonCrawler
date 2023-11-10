@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use robotxt::{ALL_UAS, Robots};
 
 fn main() -> anyhow::Result<()> {
-    let assets = PathBuf::from("./assets/");
+    let assets = PathBuf::from("./build/");
     create_dir_all(&assets)?;
 
     let header = r"

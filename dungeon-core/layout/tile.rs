@@ -1,4 +1,4 @@
-#[derive(Debug, Clone, Copy, Default, Eq, PartialEq)]
+#[derive(Default, Copy, Clone, Eq, PartialEq)]
 pub enum Tile {
     #[default]
     Chasm,
@@ -7,10 +7,6 @@ pub enum Tile {
 }
 
 impl Tile {
-    pub const fn new() -> Self {
-        Self::Chasm
-    }
-
     pub fn floor(&mut self) {
         *self = Tile::Floor
     }
