@@ -5,7 +5,6 @@ CREATE TABLE players
     username   VARCHAR(16) UNIQUE                                 NOT NULL,
     email      VARCHAR(255) UNIQUE                                NOT NULL,
     pwd_hash   VARCHAR(255)                                       NOT NULL,
-    pwd_salt   VARCHAR(255)                                       NOT NULL,
 
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
