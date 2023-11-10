@@ -1,6 +1,8 @@
+use std::sync::Arc;
+
 use crate::layout::Room;
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct FloorBuilder {
     pub rooms: Vec<Room>,
 }
@@ -12,8 +14,8 @@ impl FloorBuilder {
     }
 
     pub fn build(self) -> Floor {
-        // TODO:
-        todo!()
+        // TODO: Check if don't intersect.
+        Floor::new(self.rooms)
     }
 }
 
@@ -25,4 +27,15 @@ struct FloorInner {
 #[derive(Debug, Clone)]
 pub struct Floor {
     inner: Arc<FloorInner>,
+}
+
+impl Floor {
+    pub(crate) fn new(rooms: Vec<Room>) -> Self {
+        let inner = Arc::new(FloorInner { rooms });
+        Self { inner }
+    }
+
+    pub fn builder() -> FloorBuilder {
+        FloorBuilder::default()
+    }
 }

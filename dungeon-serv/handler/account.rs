@@ -1,0 +1,48 @@
+use axum::extract::{Json, State};
+use axum::http::StatusCode;
+use serde::{Deserialize, Serialize};
+
+use crate::handler::Result;
+use crate::service::Archive;
+
+#[derive(Debug, Deserialize)]
+pub struct SignUpReq {}
+
+#[derive(Debug, Serialize)]
+pub struct SignUpResp {}
+
+pub async fn sign_up(
+    State(serv): State<Archive>,
+    Json(body): Json<SignUpReq>,
+) -> Result<(StatusCode, Json<SignUpResp>)> {
+    let response = SignUpResp {};
+    Ok((StatusCode::OK, Json(response)))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SignInReq {}
+
+#[derive(Debug, Serialize)]
+pub struct SignInResp {}
+
+pub async fn sign_in(
+    State(serv): State<Archive>,
+    Json(body): Json<SignInReq>,
+) -> Result<(StatusCode, Json<SignInResp>)> {
+    let response = SignInResp {};
+    Ok((StatusCode::OK, Json(response)))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SignOutReq {}
+
+#[derive(Debug, Serialize)]
+pub struct SignOutResp {}
+
+pub async fn sign_out(
+    State(serv): State<Archive>,
+    Json(body): Json<SignOutReq>,
+) -> Result<(StatusCode, Json<SignOutResp>)> {
+    let response = SignOutResp {};
+    Ok((StatusCode::OK, Json(response)))
+}
