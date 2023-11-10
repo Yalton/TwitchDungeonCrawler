@@ -15,21 +15,12 @@ impl Hashing {
     }
 
     pub fn is_match(&self, password: &str, password_hash: &str) -> anyhow::Result<bool> {
-        let parsed_hash = PasswordHash::new(&password_hash)?;
-        let result = self
-            .argon2
-            .verify_password(password.as_bytes(), &parsed_hash);
+        let parsed_hash = PasswordHash::new(password_hash)?;
+        let is_ok = self.argon2.verify_password(password.as_bytes(), &parsed_hash);
+        if matches!(is_ok, Err(Error::Password)) {
+            return Ok(false);
+        }
 
-        let r = match self
-            .argon2
-            .verify_password(password.as_bytes(), &parsed_hash)
-        {
-            Err(Error::Password) => Ok(false),
-            Ok(_) => Ok(true),
-
-            x => x,
-        }?;
-
-        Ok(r)
+        is_ok.map(|_| true).map_err(Into::into)
     }
 }
