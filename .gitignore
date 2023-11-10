@@ -11,6 +11,18 @@
 /target
 **/*.rs.bk
 
+# Typescript
+node_modules
+build
+
+# Preview
+vite-env.d.ts
+
 # Coverage
 /coverage
 build_rs_cov.profraw
+
+# Logs
+logs
+*.log
+*.log*

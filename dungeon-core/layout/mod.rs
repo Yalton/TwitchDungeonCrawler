@@ -1,11 +1,9 @@
-mod dungeon;
-mod floor;
-mod room;
+pub use buffer::*;
+pub use tile::*;
 
-pub  use dungeon::*;
-pub  use floor::*;
-pub  use room::*;
+mod buffer;
+mod tile;
 
-pub trait Generator {
-    fn generate(seed: i64) -> Dungeon;
+pub trait Generate<T> {
+    fn generate(seed: u64) -> T;
 }

@@ -1,0 +1,26 @@
+version: '3.8'
+
+# docker stack deploy dungeon --compose-file="./stack.yaml"
+services:
+
+  # postgresql://usr:pwd@localhost:5432/db
+  postgres:
+    image: postgres:latest
+    container_name: dungeon-postgres
+    environment:
+      POSTGRES_USER: usr
+      POSTGRES_PASSWORD: pwd
+      POSTGRES_DB: db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - dungeon-net
+    ports:
+      - "5432:5432"
+
+networks:
+  dungeon-net:
+    driver: overlay
+
+volumes:
+  postgres_data:

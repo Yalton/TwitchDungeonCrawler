@@ -4,14 +4,10 @@
 resolver = "2"
 members = [
     "./dungeon-core",
-    "./dungeon-chat",
-    "./dungeon-view",
+    "./dungeon-serv",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 publish = false
-
-[workspace.dependencies]
-tokio = { version = "1.33.0", default-features = false }
