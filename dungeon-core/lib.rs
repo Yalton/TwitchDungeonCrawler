@@ -1,22 +1,17 @@
 #![forbid(unsafe_code)]
 
-mod generate;
-mod dungen;
+mod entity;
 mod layout;
+mod math;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-
-
 #[derive(Debug)]
-pub struct DungeonInner {
-}
+pub struct DungeonInner {}
 
 #[derive(Debug, Default)]
-pub struct DungeonBuilder {
-
-}
+pub struct DungeonBuilder {}
 
 impl DungeonBuilder {
     pub fn build(self) -> Dungeon {
@@ -26,7 +21,7 @@ impl DungeonBuilder {
 
 #[derive(Debug, Clone)]
 pub struct Dungeon {
-    inner: Arc<DungeonInner>
+    inner: Arc<DungeonInner>,
 }
 
 impl Dungeon {
@@ -115,3 +110,11 @@ mod test {
         let world = World::new();
     }
 }
+
+
+
+
+
+// pub struct Dungeon {
+//     floors: Floor,
+// }
