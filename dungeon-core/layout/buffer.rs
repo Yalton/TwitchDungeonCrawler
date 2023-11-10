@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::layout::tile::Tile;
+use crate::layout::Tile;
 
 // TODO: Use as a minimap.
 pub struct MapBuffer {
@@ -13,9 +13,9 @@ impl MapBuffer {
     pub fn new(width: usize, height: usize) -> Self {
         let buffer = vec![Tile::default(); width * height];
         Self {
+            buffer,
             width,
             height,
-            buffer,
         }
     }
 
@@ -115,7 +115,9 @@ mod test {
 
     #[test]
     fn ascii() {
-        let buffer = MapBuffer::new(3, 2);
+        let mut buffer = MapBuffer::new(3, 2);
+        buffer.tile_mut(1, 1).map(|tile| tile.wall());
         let _ = buffer.ascii();
+        // println!("{}", buffer.ascii());
     }
 }

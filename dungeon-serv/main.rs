@@ -10,8 +10,6 @@ use tower_http::services::ServeDir;
 use tracing_subscriber::layer::SubscriberExt as _;
 use tracing_subscriber::util::SubscriberInitExt as _;
 
-use crate::handler::fallback;
-
 mod handler;
 mod middleware;
 mod service;
@@ -56,13 +54,12 @@ async fn main() -> anyhow::Result<()> {
 
     // Setup.
     let state = service::State::connect(&args.database).await?;
-    let serve = ServeDir::new("./assets").not_found_service(fallback.into_service());
+    let serve = ServeDir::new("./assets").fallback(handler::fallback.into_service());
     let app = Router::default()
-        .route("/", get(handler::status))
+        .route("/status", get(handler::status))
         .route("/account/up", post(handler::sign_up))
         .route("/account/in", post(handler::sign_in))
         .route("/account/out", post(handler::sign_out))
-        .route("/download", get(handler::status))
         .route("/websocket", get(handler::websocket))
         .fallback_service(serve)
         .layer(middlewares)
