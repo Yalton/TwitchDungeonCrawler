@@ -23,7 +23,7 @@ impl State {
 
         let archive = Archive::new(pool);
         let dungeon = Dungeon::new();
-        let hashing = Hashing::new();
+        let hashing = Hashing::default();
         Ok(Self { archive, dungeon, hashing })
     }
 }
