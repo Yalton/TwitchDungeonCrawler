@@ -80,7 +80,7 @@ impl MapBuffer {
             for w in 0..self.width() {
                 let tile = unsafe { self.tile_ref_unchecked(w, h) };
                 let char = match tile {
-                    Tile::Chasm => 'o',
+                    Tile::Chasm => '.',
                     Tile::Floor => '#',
                     Tile::Wall => 'x',
                 };
@@ -163,9 +163,11 @@ mod test {
 
     #[test]
     fn ascii() {
-        let mut buffer = MapBuffer::new(3, 2);
-        buffer.tile_mut(1, 1).map(|tile| tile.wall());
-        let _ = buffer.ascii();
+        // let mut buffer = MapBuffer::new(3, 2);
+        // buffer.tile_mut(1, 1).map(|tile| tile.wall());
+        // let _ = buffer.ascii();
+        let mut buffer = MapBuffer::new(80, 80); // Create a buffer with a reasonable size to see the dungeon layout
+        buffer.generate_simple_dungeon(); // Generate the dungeon with your method
         println!("{}", buffer.ascii());
     }
 }
