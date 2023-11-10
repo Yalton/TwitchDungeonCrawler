@@ -1,8 +1,9 @@
 pub use buffer::*;
-pub use tile::*;
+pub use tiles::*;
 
 mod buffer;
-mod tile;
+mod tiles;
+mod rooms;
 
 pub trait Generate<T> {
     fn generate(seed: u64) -> T;

@@ -4,6 +4,7 @@ pub enum Tile {
     Chasm,
     Floor,
     Wall,
+    // Door,
 }
 
 impl Tile {

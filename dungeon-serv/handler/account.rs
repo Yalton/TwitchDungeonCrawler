@@ -6,7 +6,11 @@ use crate::handler::Result;
 use crate::service::Archive;
 
 #[derive(Debug, Deserialize)]
-pub struct SignUpReq {}
+pub struct SignUpReq {
+    username: String,
+    password: String,
+    email: String,
+}
 
 #[derive(Debug, Serialize)]
 pub struct SignUpResp {}
@@ -20,7 +24,10 @@ pub async fn sign_up(
 }
 
 #[derive(Debug, Deserialize)]
-pub struct SignInReq {}
+pub struct SignInReq {
+    username_or_email: String,
+    password: String,
+}
 
 #[derive(Debug, Serialize)]
 pub struct SignInResp {}
@@ -44,5 +51,37 @@ pub async fn sign_out(
     Json(body): Json<SignOutReq>,
 ) -> Result<(StatusCode, Json<SignOutResp>)> {
     let response = SignOutResp {};
+    Ok((StatusCode::OK, Json(response)))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ActivateReq {
+    token: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct ActivateResp {}
+
+pub async fn activate(
+    State(serv): State<Archive>,
+    Json(body): Json<ActivateReq>,
+) -> Result<(StatusCode, Json<ActivateResp>)> {
+    let response = ActivateResp {};
+    Ok((StatusCode::OK, Json(response)))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct DeactivateReq {
+    password: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct DeactivateResp {}
+
+pub async fn deactivate(
+    State(serv): State<Archive>,
+    Json(body): Json<DeactivateReq>,
+) -> Result<(StatusCode, Json<DeactivateResp>)> {
+    let response = DeactivateResp {};
     Ok((StatusCode::OK, Json(response)))
 }

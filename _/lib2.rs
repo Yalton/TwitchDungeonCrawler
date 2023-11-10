@@ -3,9 +3,6 @@ use std::collections::HashMap;
 use crate::lobby::{CreateSettings, Lobby, LobbyId, SearchSettings};
 use crate::player::Username;
 
-mod player;
-mod lobby;
-
 #[derive(Debug)]
 pub struct Server {
     lobbies: HashMap<LobbyId, Lobby>,

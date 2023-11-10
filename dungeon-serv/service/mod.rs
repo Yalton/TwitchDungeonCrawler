@@ -3,14 +3,17 @@ use sqlx::PgPool;
 
 pub use archive::Archive;
 pub use dungeon::Dungeon;
+pub use hashing::Hashing;
 
 mod archive;
 mod dungeon;
+mod hashing;
 
 #[derive(Debug, Clone)]
 pub struct State {
     archive: Archive,
     dungeon: Dungeon,
+    hashing: Hashing,
 }
 
 impl State {
@@ -20,7 +23,8 @@ impl State {
 
         let archive = Archive::new(pool);
         let dungeon = Dungeon::new();
-        Ok(Self { archive, dungeon })
+        let hashing = Hashing::new();
+        Ok(Self { archive, dungeon, hashing })
     }
 }
 
@@ -36,3 +40,4 @@ macro_rules! impl_di {
 
 impl_di!(archive: Archive);
 impl_di!(dungeon: Dungeon);
+impl_di!(hashing: Hashing);
