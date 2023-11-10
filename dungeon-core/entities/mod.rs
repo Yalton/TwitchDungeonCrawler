@@ -5,7 +5,7 @@ pub enum EntityType {
     Player,
     Enemy,
     NPC,
-    Item
+    Item,
 }
 
 pub trait Entity {

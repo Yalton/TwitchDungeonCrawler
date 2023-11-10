@@ -10,8 +10,14 @@ impl Archive {
         Self { pool }
     }
 
-    pub async fn create_user() -> anyhow::Result<()> { todo!() }
+    pub async fn create_user() -> anyhow::Result<()> {
+        todo!()
+    }
 
-    pub async fn find_user() -> anyhow::Result<()> { todo!() }
-    pub async fn delete_user() -> anyhow::Result<()> { todo!() }
+    pub async fn find_user() -> anyhow::Result<()> {
+        todo!()
+    }
+    pub async fn delete_user() -> anyhow::Result<()> {
+        todo!()
+    }
 }

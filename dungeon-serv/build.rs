@@ -2,7 +2,7 @@ use std::fs::{create_dir_all, File};
 use std::io::{BufWriter, Write};
 use std::path::PathBuf;
 
-use robotxt::{ALL_UAS, Robots};
+use robotxt::{Robots, ALL_UAS};
 
 fn main() -> anyhow::Result<()> {
     let assets = PathBuf::from("./build/");

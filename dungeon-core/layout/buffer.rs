@@ -59,6 +59,14 @@ impl MapBuffer {
         &mut self.buffer[position]
     }
 
+    // Helper method to safely set a tile
+    fn set_tile(&mut self, x: usize, y: usize, tile: Tile) {
+        if x < self.width && y < self.height {
+            let idx = self.position(y, x); // Fixed position calculation
+            self.buffer[idx] = tile;
+        }
+    }
+
     #[inline]
     fn position(&self, row: usize, column: usize) -> usize {
         column * self.width + row
@@ -84,6 +92,46 @@ impl MapBuffer {
         }
 
         buffer
+    }
+    // Method to generate a simple map
+    pub fn generate_simple_dungeon(&mut self) {
+        // For simplicity, define a single room in the middle of the map
+        let room_start_x = self.width / 4;
+        let room_end_x = room_start_x * 3;
+        let room_start_y = self.height / 4;
+        let room_end_y = room_start_y * 3;
+
+        // Clear the map as chasm first
+        self.buffer.fill(Tile::Chasm);
+
+        // Create a room
+        for y in room_start_y..room_end_y {
+            for x in room_start_x..room_end_x {
+                self.set_tile(x, y, Tile::Floor);
+            }
+        }
+
+        // Create corridors from the room to the edges of the map
+        // Horizontal corridor
+        for x in 0..self.width {
+            self.set_tile(x, room_start_y, Tile::Floor);
+            self.set_tile(x, room_end_y - 1, Tile::Floor);
+        }
+
+        // Vertical corridor
+        for y in 0..self.height {
+            self.set_tile(room_start_x, y, Tile::Floor);
+            self.set_tile(room_end_x - 1, y, Tile::Floor);
+        }
+
+        // Place walls around the room
+        for y in (room_start_y - 1)..=(room_end_y) {
+            for x in (room_start_x - 1)..=(room_end_x) {
+                if self.tile_ref(x, y) == Some(&Tile::Chasm) {
+                    self.set_tile(x, y, Tile::Wall);
+                }
+            }
+        }
     }
 }
 
