@@ -1,11 +1,3 @@
-import { useState } from "react";
-import reactLogo from "../assets/react.svg";
-import viteLogo from "../assets/vite.svg";
-import "./App.css";
-import Bunnies from "./Bunny.tsx";
-
-function App() {
-  const [count, setCount] = useState(0);
 import {useState} from 'react'
 import useWebSocket from "react-use-websocket";
 import {QueryClient, QueryClientProvider, useQuery} from "@tanstack/react-query";
@@ -67,9 +59,6 @@ function App() {
   );
 }
 
-<<<<<<< HEAD
-export default App;
-=======
 const AppWithProviders = () => {
     const client = new QueryClient()
     return (<QueryClientProvider client={client}>
@@ -78,4 +67,3 @@ const AppWithProviders = () => {
 }
 
 export default AppWithProviders
->>>>>>> 06c4f6408de3cb8f0f0dfbfc6e85223e3b9c5cfc
