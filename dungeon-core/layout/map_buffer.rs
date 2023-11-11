@@ -1,76 +1,44 @@
 use std::fmt;
 
+use array2d::Array2D;
+
 use crate::layout::Tile;
 
 // TODO: Use as a minimap.
-pub struct MapBuffer {
-    buffer: Vec<Tile>,
-    width: usize,
-    height: usize,
-}
+pub struct MapBuffer(Array2D<Tile>);
 
 impl MapBuffer {
-    pub fn new(width: usize, height: usize) -> Self {
-        let buffer = vec![Tile::default(); width * height];
-        Self {
-            buffer,
-            width,
-            height,
-        }
+    pub fn new(height: usize, width: usize) -> Self {
+        Self(Array2D::filled_with(Tile::default(), height, width))
     }
 
     #[inline]
-    pub const fn width(&self) -> usize {
-        self.width
+    pub fn rows(&self) -> usize {
+        self.0.row_len()
     }
 
     #[inline]
-    pub const fn height(&self) -> usize {
-        self.height
+    pub fn columns(&self) -> usize {
+        self.0.column_len()
     }
 
     #[inline]
-    pub fn tile_ref(&self, row: usize, column: usize) -> Option<&Tile> {
-        match () {
-            _ if row >= self.width => None,
-            _ if column >= self.height => None,
-            _ => Some(unsafe { self.tile_ref_unchecked(row, column) }),
-        }
+    pub fn tile(&self, row: usize, column: usize) -> Option<&Tile> {
+        self.0.get(row, column)
     }
 
     #[inline]
     pub fn tile_mut(&mut self, row: usize, column: usize) -> Option<&mut Tile> {
-        match () {
-            _ if row >= self.width => None,
-            _ if column >= self.height => None,
-            _ => Some(unsafe { self.tile_mut_unchecked(row, column) }),
-        }
-    }
-
-    #[inline]
-    pub unsafe fn tile_ref_unchecked(&self, row: usize, column: usize) -> &Tile {
-        let position = self.position(row, column);
-        &self.buffer[position]
-    }
-
-    #[inline]
-    pub unsafe fn tile_mut_unchecked(&mut self, row: usize, column: usize) -> &mut Tile {
-        let position = self.position(row, column);
-        &mut self.buffer[position]
-    }
-
-    #[inline]
-    fn position(&self, row: usize, column: usize) -> usize {
-        column * self.width + row
+        self.0.get_mut(row, column)
     }
 
     pub(crate) fn ascii(&self) -> String {
-        let capacity = self.buffer.len() + self.height();
+        let capacity = self.0.num_elements() + self.0.column_len();
         let mut buffer = String::with_capacity(capacity);
 
-        for h in 0..self.height() {
-            for w in 0..self.width() {
-                let tile = unsafe { self.tile_ref_unchecked(w, h) };
+        for h in 0..self.0.column_len() {
+            for w in 0..self.0.row_len() {
+                let tile = self.tile(h, w).expect("should be in range");
                 buffer.push(match tile {
                     Tile::Chasm => '.',
                     Tile::Floor => '#',
@@ -85,23 +53,11 @@ impl MapBuffer {
     }
 }
 
-impl AsRef<[Tile]> for MapBuffer {
-    fn as_ref(&self) -> &[Tile] {
-        self.buffer.as_ref()
-    }
-}
-
-impl AsMut<[Tile]> for MapBuffer {
-    fn as_mut(&mut self) -> &mut [Tile] {
-        self.buffer.as_mut()
-    }
-}
-
 impl fmt::Debug for MapBuffer {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("MapBuffer")
-            .field("width", &self.width)
-            .field("height", &self.height)
+            .field("width", &self.0.row_len())
+            .field("height", &self.0.column_len())
             .field("buffer", &self.ascii())
             .finish()
     }

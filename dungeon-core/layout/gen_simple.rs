@@ -27,9 +27,9 @@ impl Generate<MapBuffer> for SimpleGenerator {
         let mut buffer = MapBuffer::new(self.width, self.height);
 
         // For simplicity, define a single room in the middle of the map
-        let room_start_x = buffer.width() / 4;
+        let room_start_x = buffer.rows() / 4;
         let room_end_x = room_start_x * 3;
-        let room_start_y = buffer.height() / 4;
+        let room_start_y = buffer.columns() / 4;
         let room_end_y = room_start_y * 3;
 
         // Clear the map as chasm first
@@ -45,7 +45,7 @@ impl Generate<MapBuffer> for SimpleGenerator {
 
         // Create corridors from the room to the edges of the map
         // Horizontal corridor
-        for x in 0..buffer.width() {
+        for x in 0..buffer.rows() {
             // Self::set_tile(&mut buffer, x, room_start_y, Tile::Floor);
             // Self::set_tile(&mut buffer, x, room_end_y - 1, Tile::Floor);
             // TODO: room_end_y - 1 wraps: 0 - 1 = usize::max
@@ -56,7 +56,7 @@ impl Generate<MapBuffer> for SimpleGenerator {
         }
 
         // Vertical corridor
-        for y in 0..buffer.height() {
+        for y in 0..buffer.columns() {
             // Self::set_tile(&mut buffer, room_start_x, y, Tile::Floor);
             // Self::set_tile(&mut buffer, room_end_x - 1, y, Tile::Floor);
             let room_end_x = room_end_x.wrapping_sub(1);
@@ -73,7 +73,7 @@ impl Generate<MapBuffer> for SimpleGenerator {
                 //     Self::set_tile(&mut buffer, x, y, Tile::Wall);
                 // }
 
-                if matches!(buffer.tile_ref(x, y), Some(Tile::Chasm)) {
+                if matches!(buffer.tile(x, y), Some(Tile::Chasm)) {
                     buffer.tile_mut(x, y).map(|x| x.wall());
                 }
             }

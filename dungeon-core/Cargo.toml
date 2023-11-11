@@ -9,6 +9,9 @@ publish = { workspace = true }
 [lib]
 path = "./lib.rs"
 
+[features]
+load = []
+
 [dependencies]
 serde = { version = "1.0.192", features = ["derive", "rc"] }
 array2d = { version = "0.3.0", features = ["serde"] }

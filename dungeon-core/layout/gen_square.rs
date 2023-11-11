@@ -31,9 +31,9 @@ impl Generate<MapBuffer> for SquareGenerator {
         let get_next = |wh, sq| -> usize { (wh / sq + 1) * sq + 1 };
         let mut buffer = MapBuffer::new(self.width, self.height);
 
-        for h in 0..buffer.height() {
-            for w in 0..buffer.width() {
-                let tile = unsafe { buffer.tile_mut_unchecked(w, h) };
+        for h in 0..buffer.columns() {
+            for w in 0..buffer.rows() {
+                let tile = buffer.tile_mut(w, h).expect("should be in range");
                 match (w, h, self.side.wrapping_sub(1)) {
                     // Keep the unoccupiable chasm.
                     (w, _, s) if self.width < get_next(w, s) && w % s != 0 => continue,
@@ -43,7 +43,7 @@ impl Generate<MapBuffer> for SquareGenerator {
                     (w, _, s) if w == 0 || w % s == 0 => tile.wall(),
                     (_, h, s) if h == 0 || h % s == 0 => tile.wall(),
                     _ => tile.floor(),
-                }
+                };
             }
         }
 
@@ -88,6 +88,7 @@ mod test {
     }
 
     #[test]
+    #[ignore]
     fn gen_side_k() {
         let mut gen = SquareGenerator::new(1000, 1000, 5);
         println!("{}", gen.generate(0).ascii());

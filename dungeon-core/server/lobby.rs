@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crate::server::Username;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 enum LobbyCond {
     TimeLimit(time::Duration),
     JoinLimit(usize),
