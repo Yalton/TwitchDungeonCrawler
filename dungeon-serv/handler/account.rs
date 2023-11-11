@@ -1,9 +1,10 @@
+use anyhow::Context;
 use axum::extract::{Json, State};
 use axum::http::StatusCode;
 use serde::{Deserialize, Serialize};
 
 use crate::handler::Result;
-use crate::service::Archive;
+use crate::service::{Archive, Hashing};
 
 #[derive(Debug, Deserialize)]
 pub struct SignUpReq {
@@ -16,9 +17,11 @@ pub struct SignUpReq {
 pub struct SignUpResp {}
 
 pub async fn sign_up(
-    State(serv): State<Archive>,
+    State(arch): State<Archive>,
+    State(hash): State<Hashing>,
     Json(body): Json<SignUpReq>,
 ) -> Result<(StatusCode, Json<SignUpResp>)> {
+    let hash = hash.create_hash(&body.password).context("hashing error")?;
     let response = SignUpResp {};
     Ok((StatusCode::OK, Json(response)))
 }

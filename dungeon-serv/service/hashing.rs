@@ -8,19 +8,22 @@ pub struct Hashing {
 }
 
 impl Hashing {
-    pub fn hash(&self, password: &str) -> anyhow::Result<String> {
+    pub fn create_hash(&self, password: &str) -> anyhow::Result<String> {
         let salt = SaltString::generate(&mut OsRng);
-        let hash = self.argon2.hash_password(password.as_bytes(), &salt)?;
+        let password = password.as_bytes();
+
+        let hash = self.argon2.hash_password(password, &salt)?;
         Ok(hash.to_string())
     }
 
     pub fn is_match(&self, password: &str, password_hash: &str) -> anyhow::Result<bool> {
         let parsed_hash = PasswordHash::new(password_hash)?;
-        let is_ok = self.argon2.verify_password(password.as_bytes(), &parsed_hash);
-        if matches!(is_ok, Err(Error::Password)) {
-            return Ok(false);
-        }
+        let password = password.as_bytes();
 
-        is_ok.map(|_| true).map_err(Into::into)
+        match self.argon2.verify_password(password, &parsed_hash) {
+            Ok(_) => Ok(true),
+            Err(Error::Password) => Ok(false),
+            Err(x) => Err(x.into()),
+        }
     }
 }
