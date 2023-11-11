@@ -89,7 +89,9 @@ mod test {
 
     #[test]
     fn gen_20_20() {
-        let mut gen = SimpleGenerator::new(20, 20);
+        // Create a buffer with a reasonable size to see the dungeon layout.
+        let mut gen = SimpleGenerator::new(80, 80);
+        // Generate the dungeon with your method.
         println!("{}", gen.generate(0).ascii());
     }
 }

@@ -60,8 +60,7 @@ impl MapBuffer {
     }
 
     #[inline]
-    pub fn position(&self, row: usize, column: usize) -> usize {
-        // println!("r{row}c{column}w{}h{}", self.width, self.height);
+    fn position(&self, row: usize, column: usize) -> usize {
         column * self.width + row
     }
 
@@ -110,13 +109,11 @@ impl fmt::Debug for MapBuffer {
 
 #[cfg(test)]
 mod test {
+    use super::*;
+
     #[test]
     fn ascii() {
-        // let mut buffer = MapBuffer::new(3, 2);
-        // buffer.tile_mut(1, 1).map(|tile| tile.wall());
-        // let _ = buffer.ascii();
-        // let mut buffer = MapBuffer::new(80, 80); // Create a buffer with a reasonable size to see the dungeon layout
-        // buffer.generate_simple_dungeon(); // Generate the dungeon with your method
-        // println!("{}", buffer.ascii());
+        let buffer = MapBuffer::new(3, 2);
+        let _ = buffer.ascii();
     }
 }

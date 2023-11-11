@@ -15,3 +15,8 @@ pub trait Entity {
     fn set_location(&mut self, location: Location);
     fn set_rotation(&mut self, rotation: Rotation);
 }
+
+pub trait Door: Entity {
+    fn unlock(&self, entity: &mut Box<dyn Entity>);
+    fn lock(&self, entity: &mut Box<dyn Entity>);
+}

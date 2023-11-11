@@ -27,15 +27,15 @@ impl SquareGenerator {
 
 impl Generate<MapBuffer> for SquareGenerator {
     fn generate(&mut self, _: u64) -> MapBuffer {
-        // Width or height should at least of this size to fit another square.
-        let get_next = |len, side| -> usize { (len / side + 1) * side + 1 };
+        // Width or height should be at least of this size to fit another square.
+        let get_next = |wh, sq| -> usize { (wh / sq + 1) * sq + 1 };
         let mut buffer = MapBuffer::new(self.width, self.height);
 
         for h in 0..buffer.height() {
             for w in 0..buffer.width() {
                 let tile = unsafe { buffer.tile_mut_unchecked(w, h) };
                 match (w, h, self.side.wrapping_sub(1)) {
-                    // Keep the unoccupiable space chasm.
+                    // Keep the unoccupiable chasm.
                     (w, _, s) if self.width < get_next(w, s) && w % s != 0 => continue,
                     (_, h, s) if self.height < get_next(h, s) && h % s != 0 => continue,
 
@@ -84,6 +84,12 @@ mod test {
     #[should_panic]
     fn gen_side_7() {
         let mut gen = SquareGenerator::new(5, 5, 7);
+        println!("{}", gen.generate(0).ascii());
+    }
+
+    #[test]
+    fn gen_side_k() {
+        let mut gen = SquareGenerator::new(1000, 1000, 5);
         println!("{}", gen.generate(0).ascii());
     }
 }

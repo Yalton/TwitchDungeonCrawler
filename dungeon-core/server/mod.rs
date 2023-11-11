@@ -1,4 +1,9 @@
+use std::collections::HashMap;
 use std::sync::Arc;
+
+use lobby::Lobby;
+
+mod lobby;
 
 #[derive(Debug, Clone, Hash, Eq, PartialEq)]
 pub struct Username(Arc<String>);
@@ -9,17 +14,30 @@ impl<T: AsRef<str>> From<T> for Username {
     }
 }
 
-#[derive(Debug)]
-struct LobbyInner {
-    // owner: Username,
-    // settings: CreateSettings,
-    // players: HashMap<Username, Character>,
+#[derive(Debug, Clone, Hash, Eq, PartialEq)]
+pub struct LobbyId(Arc<String>);
+
+impl<T: AsRef<str>> From<T> for LobbyId {
+    fn from(value: T) -> Self {
+        LobbyId(Arc::new(value.as_ref().to_string()))
+    }
 }
 
-#[derive(Debug, Clone)]
-pub struct Lobby {
-    inner: Arc<LobbyInner>,
+#[derive(Debug, Default)]
+pub struct LobbyServer {
+    lobbies: HashMap<LobbyId, Lobby>,
 }
 
-#[derive(Debug)]
-pub struct LobbyServer {}
+impl LobbyServer {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn connect(&mut self, id: LobbyId, username: Username) -> Result<bool, ()> {
+        todo!()
+    }
+
+    pub fn disconnect(&mut self, id: LobbyId, username: Username) {
+        todo!()
+    }
+}
