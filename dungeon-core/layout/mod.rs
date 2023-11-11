@@ -1,8 +1,9 @@
-pub use buffer::*;
+pub use gen_simple::*;
+pub use gen_square::*;
+pub use map_buffer::*;
 pub use tiles::*;
 
-mod buffer;
-mod rooms;
+mod map_buffer;
 mod tiles;
 
 mod gen_simple;
