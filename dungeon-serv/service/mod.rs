@@ -1,17 +1,17 @@
 use axum::extract::FromRef;
 use sqlx::PgPool;
 
-pub use archive::Archive;
+pub use account::Account;
 pub use dungeon::Dungeon;
 pub use hashing::Hashing;
 
-mod archive;
+mod account;
 mod dungeon;
 mod hashing;
 
 #[derive(Debug, Clone)]
 pub struct State {
-    archive: Archive,
+    account: Account,
     dungeon: Dungeon,
     hashing: Hashing,
 }
@@ -21,13 +21,10 @@ impl State {
         let pool: anyhow::Result<PgPool> = PgPool::connect(database).await.map_err(Into::into);
         let pool = pool.map_err(|x| x.context("failed to connect to the database"))?;
 
-        let archive = Archive::new(pool);
-        let dungeon = Dungeon::new();
-        let hashing = Hashing::default();
         Ok(Self {
-            archive,
-            dungeon,
-            hashing,
+            account: Account::new(pool),
+            dungeon: Dungeon::new(),
+            hashing: Hashing::default(),
         })
     }
 }
@@ -42,6 +39,6 @@ macro_rules! impl_di {
     )+};
 }
 
-impl_di!(archive: Archive);
+impl_di!(account: Account);
 impl_di!(dungeon: Dungeon);
 impl_di!(hashing: Hashing);

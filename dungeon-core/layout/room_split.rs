@@ -41,8 +41,8 @@ impl From<MapBuffer> for Dungeon {
             for w in 0..value.rows() {
                 if matches!(value.tile(h, w), Some(Tile::Floor))
                     && !rooms
-                    .iter()
-                    .any(|room: &HashSet<(usize, usize)>| room.contains(&(h, w)))
+                        .iter()
+                        .any(|room: &HashSet<(usize, usize)>| room.contains(&(h, w)))
                 {
                     rooms.push(explore(h, w));
                 }
@@ -55,8 +55,8 @@ impl From<MapBuffer> for Dungeon {
 
 #[cfg(test)]
 mod test {
-    use crate::layout::{Generate, SquareGenerator};
     use crate::layout::room_split::Dungeon;
+    use crate::layout::{Generate, SquareGenerator};
 
     #[test]
     fn x1() {

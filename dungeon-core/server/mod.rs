@@ -23,9 +23,9 @@ impl<T: AsRef<str>> From<T> for LobbyId {
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct LobbyServer {
-    lobbies: HashMap<LobbyId, Lobby>,
+    lobbies: HashMap<LobbyId, Lobby>, // inner
 }
 
 impl LobbyServer {

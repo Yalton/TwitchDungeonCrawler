@@ -1,8 +1,8 @@
 use std::net::SocketAddr;
 
-use axum::extract::ws::{WebSocket, WebSocketUpgrade};
 use axum::extract::{ConnectInfo, State};
-use axum::response::IntoResponse;
+use axum::extract::ws::{WebSocket, WebSocketUpgrade};
+use axum::response::Response;
 
 use crate::service::Dungeon;
 
@@ -11,11 +11,11 @@ use crate::service::Dungeon;
 pub async fn websocket(
     ws: WebSocketUpgrade,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
-    State(serv): State<Dungeon>,
-) -> impl IntoResponse {
+    State(game): State<Dungeon>,
+) -> Response {
     // TODO: Check if logged in.
     // register().await.map_err(IntoResponse::into_response)?;
-    ws.on_upgrade(move |socket| handle_socket(socket, addr, serv))
+    ws.on_upgrade(move |socket| handle_socket(socket, addr, game))
 }
 
 // async fn register() -> Result<()> {
@@ -23,6 +23,6 @@ pub async fn websocket(
 // }
 
 /// Websocket state-machine (one will be spawned per connection).
-async fn handle_socket(socket: WebSocket, who: SocketAddr, serv: Dungeon) {
+async fn handle_socket(socket: WebSocket, who: SocketAddr, game: Dungeon) {
     todo!()
 }

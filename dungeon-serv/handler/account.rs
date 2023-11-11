@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use serde::{Deserialize, Serialize};
 
 use crate::handler::Result;
-use crate::service::{Archive, Hashing};
+use crate::service::{Account, Hashing};
 
 #[derive(Debug, Deserialize)]
 pub struct SignUpReq {
@@ -17,9 +17,10 @@ pub struct SignUpReq {
 pub struct SignUpResp {}
 
 pub async fn sign_up(
-    State(arch): State<Archive>,
+    State(play): State<Account>,
     State(hash): State<Hashing>,
     Json(body): Json<SignUpReq>,
+    // TypedHeader(ua): TypedHeader<UserAgent>,
 ) -> Result<(StatusCode, Json<SignUpResp>)> {
     let hash = hash.create_hash(&body.password).context("hashing error")?;
     let response = SignUpResp {};
@@ -36,7 +37,7 @@ pub struct SignInReq {
 pub struct SignInResp {}
 
 pub async fn sign_in(
-    State(serv): State<Archive>,
+    State(play): State<Account>,
     Json(body): Json<SignInReq>,
 ) -> Result<(StatusCode, Json<SignInResp>)> {
     let response = SignInResp {};
@@ -50,7 +51,7 @@ pub struct SignOutReq {}
 pub struct SignOutResp {}
 
 pub async fn sign_out(
-    State(serv): State<Archive>,
+    State(play): State<Account>,
     Json(body): Json<SignOutReq>,
 ) -> Result<(StatusCode, Json<SignOutResp>)> {
     let response = SignOutResp {};
@@ -66,7 +67,7 @@ pub struct ActivateReq {
 pub struct ActivateResp {}
 
 pub async fn activate(
-    State(serv): State<Archive>,
+    State(play): State<Account>,
     Json(body): Json<ActivateReq>,
 ) -> Result<(StatusCode, Json<ActivateResp>)> {
     let response = ActivateResp {};
@@ -82,7 +83,7 @@ pub struct DeactivateReq {
 pub struct DeactivateResp {}
 
 pub async fn deactivate(
-    State(serv): State<Archive>,
+    State(play): State<Account>,
     Json(body): Json<DeactivateReq>,
 ) -> Result<(StatusCode, Json<DeactivateResp>)> {
     let response = DeactivateResp {};
