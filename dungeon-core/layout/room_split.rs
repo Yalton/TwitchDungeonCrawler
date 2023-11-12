@@ -60,7 +60,9 @@ mod test {
 
     #[test]
     fn x1() {
+        println!("Roomsplit test 1");
         let map = SquareGenerator::new(20, 20, 5).generate(0);
+        println!("{}", map.ascii());
         let dungeon: Dungeon = map.into();
         dbg!(dungeon);
     }

@@ -40,9 +40,9 @@ impl MapBuffer {
             for w in 0..self.0.row_len() {
                 let tile = self.tile(h, w).expect("should be in range");
                 buffer.push(match tile {
-                    Tile::Chasm => '.',
-                    Tile::Floor => '#',
-                    Tile::Wall => 'x',
+                    Tile::Chasm => '~',
+                    Tile::Floor => '.',
+                    Tile::Wall => '#',
                 });
             }
 
