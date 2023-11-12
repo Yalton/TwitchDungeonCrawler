@@ -58,24 +58,28 @@ mod test {
     #[test]
     #[should_panic]
     fn gen_side_1() {
+        println!("gen_side_1");
         let mut gen = SquareGenerator::new(5, 5, 1);
         println!("{}", gen.generate(0).ascii());
     }
 
     #[test]
     fn gen_side_3() {
+        println!("gen_side_3");
         let mut gen = SquareGenerator::new(5, 5, 3);
         println!("{}", gen.generate(0).ascii());
     }
 
     #[test]
     fn gen_side_4() {
+        println!("gen_side_4");
         let mut gen = SquareGenerator::new(5, 5, 4);
         println!("{}", gen.generate(0).ascii());
     }
 
     #[test]
     fn gen_side_5() {
+        println!("gen_side_5");
         let mut gen = SquareGenerator::new(5, 5, 5);
         println!("{}", gen.generate(0).ascii());
     }
@@ -83,6 +87,7 @@ mod test {
     #[test]
     #[should_panic]
     fn gen_side_7() {
+        println!("gen_side_5");
         let mut gen = SquareGenerator::new(5, 5, 7);
         println!("{}", gen.generate(0).ascii());
     }
@@ -90,6 +95,7 @@ mod test {
     #[test]
     #[ignore]
     fn gen_side_k() {
+        println!("gen_side_k");
         let mut gen = SquareGenerator::new(1000, 1000, 5);
         println!("{}", gen.generate(0).ascii());
     }
