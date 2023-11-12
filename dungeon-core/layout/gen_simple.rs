@@ -52,9 +52,6 @@ impl Generate<MapBuffer> for SimpleGenerator {
         // Place walls around the room
         for y in (room_start_y - 1)..=(room_end_y) {
             for x in (room_start_x - 1)..=(room_end_x) {
-                // if buffer.tile_ref(x, y) == Some(&Tile::Chasm) {
-                //     Self::set_tile(&mut buffer, x, y, Tile::Wall);
-                // }
 
                 if matches!(buffer.tile(x, y), Some(Tile::Chasm)) {
                     buffer.tile_mut(x, y).map(|x| x.wall());
