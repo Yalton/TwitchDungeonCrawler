@@ -1,6 +1,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::entities::base::*;
+use crate::items::*;
 use crate::math::*;
 
 #[derive(Debug, Clone)]
@@ -56,26 +57,6 @@ impl Entity for Player {
     }
 }
 
-// Dummy struct definitions for inventory items
-#[derive(Debug, Clone)]
-pub struct Weapon {
-    // Define weapon properties
-}
-
-#[derive(Debug, Clone)]
-pub struct Armor {
-    // Define armor properties
-}
-
-#[derive(Debug, Clone)]
-pub struct PassiveEquipable {
-    // Define passive equipable properties
-}
-
-#[derive(Debug, Clone)]
-pub struct Consumable {
-    // Define consumable properties
-}
 
 // Example instantiation of a Player
 impl Player {
