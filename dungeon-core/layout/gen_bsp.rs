@@ -138,36 +138,27 @@ impl BspNode {
         }
     }
 
-    // Connects the rooms of the child nodes with a corridor
     fn connect_child_nodes(&self, buffer: &mut MapBuffer) {
         if let (Some(ref left), Some(ref right)) = (&self.left, &self.right) {
-            // Determine the rooms to connect
-            let left_room = left.get_room().unwrap();
-            let right_room = right.get_room().unwrap();
+            // Check if both child nodes have rooms before connecting them
+            if let (Some(left_room), Some(right_room)) = (left.get_room(), right.get_room()) {
+                // Determine the points to connect
+                let left_center = left_room.center();
+                let right_center = right_room.center();
 
-            // Determine the points to connect
-            let left_center = left_room.center();
-            let right_center = right_room.center();
-
-            // Connect those points with an L-shaped corridor
-            // Horizontal part
-            for x in std::cmp::min(left_center.0, right_center.0)
-                ..=std::cmp::max(left_center.0, right_center.0)
-            {
-                buffer
-                    .tile_mut(left_center.1, x)
-                    .map(|tile| *tile = Tile::Floor);
-            }
-            // Vertical part
-            for y in std::cmp::min(left_center.1, right_center.1)
-                ..=std::cmp::max(left_center.1, right_center.1)
-            {
-                buffer
-                    .tile_mut(y, right_center.0)
-                    .map(|tile| *tile = Tile::Floor);
+                // Connect those points with an L-shaped corridor
+                // Horizontal part
+                for x in std::cmp::min(left_center.0, right_center.0)..=std::cmp::max(left_center.0, right_center.0) {
+                    buffer.tile_mut(left_center.1, x).map(|tile| *tile = Tile::Floor);
+                }
+                // Vertical part
+                for y in std::cmp::min(left_center.1, right_center.1)..=std::cmp::max(left_center.1, right_center.1) {
+                    buffer.tile_mut(y, right_center.0).map(|tile| *tile = Tile::Floor);
+                }
             }
         }
     }
+
 
     // Connect rooms with corridors
     fn create_corridors(&self, buffer: &mut MapBuffer) {
@@ -249,7 +240,7 @@ mod test {
     fn gen_60_60_bsp() {
         println!("gen_60_60_bsp test");
         // Create a buffer with a reasonable size to see the dungeon layout.
-        let mut gen = BSPGenerator::new(60, 60);
+        let mut gen = BSPGenerator::new(500, 500);
         // Generate the dungeon with your method.
         println!("{}", gen.generate(349832).ascii());
     }
