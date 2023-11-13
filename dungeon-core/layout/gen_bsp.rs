@@ -14,59 +14,81 @@ struct BspNode {
 }
 
 impl BspNode {
-    // Recursively split this node into two children
     fn split(&mut self, depth: usize, rng: &mut StdRng) {
         if depth > 0 {
-            if rng.gen::<bool>() {
-                // Randomly decide to split horizontally or vertically
-                let split_y = rng.gen_range(self.y + 1..self.y + self.height - 1);
-                self.left = Some(Box::new(BspNode {
-                    x: self.x,
-                    y: self.y,
-                    width: self.width,
-                    height: split_y - self.y,
-                    left: None,
-                    right: None,
-                    room: None,
-                }));
-                self.right = Some(Box::new(BspNode {
-                    x: self.x,
-                    y: split_y,
-                    width: self.width,
-                    height: self.y + self.height - split_y,
-                    left: None,
-                    right: None,
-                    room: None,
-                }));
-            } else {
-                let split_x = rng.gen_range(self.x + 1..self.x + self.width - 1);
-                self.left = Some(Box::new(BspNode {
-                    x: self.x,
-                    y: self.y,
-                    width: split_x - self.x,
-                    height: self.height,
-                    left: None,
-                    right: None,
-                    room: None,
-                }));
-                self.right = Some(Box::new(BspNode {
-                    x: split_x,
-                    y: self.y,
-                    width: self.x + self.width - split_x,
-                    height: self.height,
-                    left: None,
-                    right: None,
-                    room: None,
-                }));
+            // Check that there is enough space to split
+            let can_split_horizontally = self.height > 3;
+            let can_split_vertically = self.width > 3;
+
+            if can_split_horizontally || can_split_vertically {
+                // Decide whether to split horizontally or vertically
+                let split_horizontally = if can_split_horizontally && can_split_vertically {
+                    rng.gen() // Randomly choose if both are possible
+                } else {
+                    can_split_horizontally // Only split horizontally if vertical split is not possible
+                };
+
+                if split_horizontally {
+                    // Ensure there's enough space for a horizontal split
+                    if self.height > 3 {
+                        let split_y = rng.gen_range(self.y + 1..self.y + self.height - 1);
+                        self.left = Some(Box::new(BspNode {
+                            x: self.x,
+                            y: self.y,
+                            width: self.width,
+                            height: split_y - self.y,
+                            left: None,
+                            right: None,
+                            room: None,
+                        }));
+                        self.right = Some(Box::new(BspNode {
+                            x: self.x,
+                            y: split_y,
+                            width: self.width,
+                            height: self.y + self.height - split_y,
+                            left: None,
+                            right: None,
+                            room: None,
+                        }));
+                    }
+                } else {
+                    // Ensure there's enough space for a vertical split
+                    if self.width > 3 {
+                        let split_x = rng.gen_range(self.x + 1..self.x + self.width - 1);
+                        self.left = Some(Box::new(BspNode {
+                            x: self.x,
+                            y: self.y,
+                            width: split_x - self.x,
+                            height: self.height,
+                            left: None,
+                            right: None,
+                            room: None,
+                        }));
+                        self.right = Some(Box::new(BspNode {
+                            x: split_x,
+                            y: self.y,
+                            width: self.x + self.width - split_x,
+                            height: self.height,
+                            left: None,
+                            right: None,
+                            room: None,
+                        }));
+                    }
+                }
             }
-            self.left.as_mut().unwrap().split(depth - 1, rng);
-            self.right.as_mut().unwrap().split(depth - 1, rng);
+
+            // Only continue splitting if both children were successfully created
+            if let Some(left) = &mut self.left {
+                left.split(depth - 1, rng);
+            }
+            if let Some(right) = &mut self.right {
+                right.split(depth - 1, rng);
+            }
         } else {
-            // Create a room within the partition
-            // Here, we can introduce some padding for the room to not fill the entire partition
+            // Create a room within the partition if possible
             let padding = 3;
-            let room_width = self.width - padding * 2;
-            let room_height = self.height - padding * 2;
+            let room_width = self.width.saturating_sub(padding * 2);
+            let room_height = self.height.saturating_sub(padding * 2);
 
             // Make sure the room is not too small
             if room_width > padding && room_height > padding {
@@ -77,6 +99,19 @@ impl BspNode {
                     room_height,
                 ));
             }
+        }
+    }
+
+    // Helper method to get the room of the node or any of its descendants
+    fn get_room(&self) -> Option<Room> {
+        if let Some(ref room) = self.room {
+            Some(*room)
+        } else {
+            // If the current node doesn't have a room, check its children
+            self.left
+                .as_ref()
+                .and_then(|node| node.get_room())
+                .or_else(|| self.right.as_ref().and_then(|node| node.get_room()))
         }
     }
 
@@ -96,10 +131,41 @@ impl BspNode {
                 right.create_rooms_and_corridors(buffer);
             }
 
-            // Create corridors between rooms
-            // This assumes that create_corridors already creates the corridors
-            // between the left and right children of this node.
-            self.create_corridors(buffer);
+            // Now that the children have created their rooms and corridors,
+            // we can connect them with a corridor.
+            // This logic assumes that the rooms exist and are centered within their nodes.
+            self.connect_child_nodes(buffer);
+        }
+    }
+
+    // Connects the rooms of the child nodes with a corridor
+    fn connect_child_nodes(&self, buffer: &mut MapBuffer) {
+        if let (Some(ref left), Some(ref right)) = (&self.left, &self.right) {
+            // Determine the rooms to connect
+            let left_room = left.get_room().unwrap();
+            let right_room = right.get_room().unwrap();
+
+            // Determine the points to connect
+            let left_center = left_room.center();
+            let right_center = right_room.center();
+
+            // Connect those points with an L-shaped corridor
+            // Horizontal part
+            for x in std::cmp::min(left_center.0, right_center.0)
+                ..=std::cmp::max(left_center.0, right_center.0)
+            {
+                buffer
+                    .tile_mut(left_center.1, x)
+                    .map(|tile| *tile = Tile::Floor);
+            }
+            // Vertical part
+            for y in std::cmp::min(left_center.1, right_center.1)
+                ..=std::cmp::max(left_center.1, right_center.1)
+            {
+                buffer
+                    .tile_mut(y, right_center.0)
+                    .map(|tile| *tile = Tile::Floor);
+            }
         }
     }
 
@@ -185,6 +251,6 @@ mod test {
         // Create a buffer with a reasonable size to see the dungeon layout.
         let mut gen = BSPGenerator::new(60, 60);
         // Generate the dungeon with your method.
-        println!("{}", gen.generate(384713489).ascii());
+        println!("{}", gen.generate(349832).ascii());
     }
 }

@@ -8,7 +8,12 @@ pub struct Room {
 
 impl Room {
     pub fn new(x: usize, y: usize, width: usize, height: usize) -> Self {
-        Self { x, y, width, height }
+        Self {
+            x,
+            y,
+            width,
+            height,
+        }
     }
 
     // Check if this room overlaps with another room
@@ -17,5 +22,9 @@ impl Room {
             && self.x + self.width > other.x
             && self.y < other.y + other.height
             && self.y + self.height > other.y
+    }
+    // Add this method to calculate the center of a room
+    pub fn center(&self) -> (usize, usize) {
+        (self.x + self.width / 2, self.y + self.height / 2)
     }
 }
