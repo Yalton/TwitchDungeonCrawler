@@ -1,4 +1,5 @@
-use rand::{Rng, SeedableRng, rngs::StdRng};
+use crate::layout::{Generate, MapBuffer, Room, Tile};
+use rand::{rngs::StdRng, Rng, SeedableRng};
 
 // Define a structure to represent a BSP tree node
 #[derive(Debug, Clone)]
@@ -16,7 +17,8 @@ impl BspNode {
     // Recursively split this node into two children
     fn split(&mut self, depth: usize, rng: &mut StdRng) {
         if depth > 0 {
-            if rng.gen::<bool>() { // Randomly decide to split horizontally or vertically
+            if rng.gen::<bool>() {
+                // Randomly decide to split horizontally or vertically
                 let split_y = rng.gen_range(self.y + 1..self.y + self.height - 1);
                 self.left = Some(Box::new(BspNode {
                     x: self.x,
@@ -78,6 +80,29 @@ impl BspNode {
         }
     }
 
+    fn create_rooms_and_corridors(&self, buffer: &mut MapBuffer) {
+        if let Some(ref room) = self.room {
+            // Create room in the map buffer
+            for y in room.y..room.y + room.height {
+                for x in room.x..room.x + room.width {
+                    buffer.tile_mut(y, x).map(|tile| *tile = Tile::Floor);
+                }
+            }
+        } else {
+            if let Some(ref left) = self.left {
+                left.create_rooms_and_corridors(buffer);
+            }
+            if let Some(ref right) = self.right {
+                right.create_rooms_and_corridors(buffer);
+            }
+
+            // Create corridors between rooms
+            // This assumes that create_corridors already creates the corridors
+            // between the left and right children of this node.
+            self.create_corridors(buffer);
+        }
+    }
+
     // Connect rooms with corridors
     fn create_corridors(&self, buffer: &mut MapBuffer) {
         if let Some(ref left) = self.left {
@@ -88,7 +113,10 @@ impl BspNode {
         }
         if self.left.is_some() && self.right.is_some() {
             // We have two child nodes, connect their rooms
-            if let (Some(ref left_room), Some(ref right_room)) = (self.left.as_ref().unwrap().room, self.right.as_ref().unwrap().room) {
+            if let (Some(ref left_room), Some(ref right_room)) = (
+                self.left.as_ref().unwrap().room,
+                self.right.as_ref().unwrap().room,
+            ) {
                 // Connect the center points of the two rooms with a corridor
                 let start_x = left_room.x + left_room.width / 2;
                 let start_y = left_room.y + left_room.height / 2;
@@ -105,6 +133,18 @@ impl BspNode {
                 }
             }
         }
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct BSPGenerator {
+    width: usize,
+    height: usize,
+}
+
+impl BSPGenerator {
+    pub fn new(width: usize, height: usize) -> Self {
+        Self { width, height }
     }
 }
 
