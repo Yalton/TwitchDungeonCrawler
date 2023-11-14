@@ -3,6 +3,9 @@ use crate::layout::{Corridor, Floor, Generate, Room, Tile};
 use rand::{rngs::StdRng, Rng, SeedableRng};
 use std::sync::{Arc, Mutex};
 
+
+// Randomly Pick Pivot for room creation 
+
 // Define a structure to represent a BSP tree node
 #[derive(Debug, Clone)]
 struct BspNode {
