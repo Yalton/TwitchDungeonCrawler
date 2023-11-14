@@ -14,7 +14,8 @@ pub enum Tile {
     // (Option<Meta>)
     Floor,
     Wall,
-    // Door,
+    Rocks, 
+    Door,
 }
 
 impl Tile {

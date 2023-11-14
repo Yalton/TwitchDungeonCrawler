@@ -1,4 +1,5 @@
 use std::time::{SystemTime, UNIX_EPOCH};
+use std::any::Any;
 
 use crate::entities::base::*;
 use crate::items::*;
@@ -57,7 +58,6 @@ impl Entity for Player {
     }
 }
 
-
 // Example instantiation of a Player
 impl Player {
     pub fn new(name: String, team: i32) -> Self {
@@ -87,6 +87,18 @@ impl Player {
             // Set default location and rotation
             location: Location { x: 0.0, y: 0.0 },
             rotation: Rotation::new(0.0),
+        }
+    }
+
+    pub fn add_item(&mut self, item: Box<dyn Item>) {
+        if let Some(weapon) = item.as_any().downcast_ref::<Weapon>() {
+            self.weapons.push(weapon.clone());
+        } else if let Some(armor) = item.as_any().downcast_ref::<Armor>() {
+            self.armor.push(armor.clone());
+        } else if let Some(passive_equipable) = item.as_any().downcast_ref::<PassiveEquipable>() {
+            self.passive_equipables.push(passive_equipable.clone());
+        } else if let Some(consumable) = item.as_any().downcast_ref::<Consumable>() {
+            self.consumables.push(consumable.clone());
         }
     }
 }

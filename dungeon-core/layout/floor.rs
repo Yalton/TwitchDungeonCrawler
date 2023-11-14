@@ -60,6 +60,8 @@ for h in 0..self.tiles.column_len() {
                     Tile::Chasm => '~',
                     Tile::Floor => '.',
                     Tile::Wall => '#',
+                    Tile::Rocks => '@',
+                    Tile::Door => '+',
                 });
             }
 

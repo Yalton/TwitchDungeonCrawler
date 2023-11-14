@@ -162,12 +162,6 @@ impl BspNode {
                 let door1_position = (left_center.0, std::cmp::max(left_center.1, right_center.1));
                 let door2_position = (right_center.0, std::cmp::min(left_center.1, right_center.1));
 
-                // Create the doors
-                // let door1 = Arc::new(Mutex::new(Door::new(door1_position)));
-                // let door2 = Arc::new(Mutex::new(Door::new(door2_position)));
-                // door1.lock().unwrap().link(door2.clone());
-                // door2.lock().unwrap().link(door1.clone());
-
                 // Create the corridor
                 let corridor = Corridor::new(
                     door1_position,

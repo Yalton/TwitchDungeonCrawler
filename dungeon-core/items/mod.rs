@@ -1,6 +1,11 @@
-pub trait Item {
+use std::any::Any;
+
+
+pub trait Item: Any {
     fn get_id(&self) -> u32;
-    // Define other methods based on item properties
+
+    fn as_any(&self) -> &dyn Any;
+
 }
 
 #[derive(Debug, Clone)]
@@ -14,6 +19,9 @@ impl Item for Weapon {
         self.id
     }
     // Implement other methods
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -27,6 +35,9 @@ impl Item for Armor {
         self.id
     }
     // Implement other methods
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -38,6 +49,9 @@ pub struct PassiveEquipable {
 impl Item for PassiveEquipable {
     fn get_id(&self) -> u32 {
         self.id
+    }
+    fn as_any(&self) -> &dyn Any {
+        self
     }
     // Implement other methods
 }
@@ -53,4 +67,7 @@ impl Item for Consumable {
         self.id
     }
     // Implement other methods
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
 }

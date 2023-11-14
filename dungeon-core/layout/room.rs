@@ -28,12 +28,12 @@ impl Room {
     }
 
     // Check if this room overlaps with another room
-    pub fn overlaps(&self, other: &Room) -> bool {
-        self.x < other.x + other.width
-            && self.x + self.width > other.x
-            && self.y < other.y + other.height
-            && self.y + self.height > other.y
-    }
+    // pub fn overlaps(&self, other: &Room) -> bool {
+    //     self.x < other.x + other.width
+    //         && self.x + self.width > other.x
+    //         && self.y < other.y + other.height
+    //         && self.y + self.height > other.y
+    // }
     // Add this method to calculate the center of a room
     pub fn center(&self) -> (usize, usize) {
         (self.x + self.width / 2, self.y + self.height / 2)
