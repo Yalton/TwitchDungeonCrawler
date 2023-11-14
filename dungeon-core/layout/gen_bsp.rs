@@ -115,14 +115,16 @@ impl BspNode {
         }
     }
 
-    // Create corridors and rooms 
+    // Create corridors and rooms
     fn create_rooms_and_corridors(&self, buffer: &mut MapBuffer) {
         if let Some(ref room) = self.room {
             // Create walls around the room
             for y in (room.y.saturating_sub(1))..=(room.y + room.height) {
                 for x in (room.x.saturating_sub(1))..=(room.x + room.width) {
-                    if y == room.y.saturating_sub(1) || y == room.y + room.height
-                        || x == room.x.saturating_sub(1) || x == room.x + room.width
+                    if y == room.y.saturating_sub(1)
+                        || y == room.y + room.height
+                        || x == room.x.saturating_sub(1)
+                        || x == room.x + room.width
                     {
                         buffer.tile_mut(y, x).map(|tile| *tile = Tile::Wall);
                     }
@@ -141,7 +143,7 @@ impl BspNode {
             if let Some(ref right) = self.right {
                 right.create_rooms_and_corridors(buffer);
             }
-    
+
             // Now that the children have created their rooms and corridors,
             // we can connect them with a corridor.
             // This logic assumes that the rooms exist and are centered within their nodes.
@@ -159,12 +161,42 @@ impl BspNode {
 
                 // Connect those points with an L-shaped corridor
                 // Horizontal part
-                for x in std::cmp::min(left_center.0, right_center.0)..=std::cmp::max(left_center.0, right_center.0) {
-                    buffer.tile_mut(left_center.1, x).map(|tile| *tile = Tile::Floor);
+                for x in std::cmp::min(left_center.0, right_center.0)
+                    ..=std::cmp::max(left_center.0, right_center.0)
+                {
+                    buffer
+                        .tile_mut(left_center.1, x)
+                        .map(|tile| *tile = Tile::Floor);
                 }
                 // Vertical part
-                for y in std::cmp::min(left_center.1, right_center.1)..=std::cmp::max(left_center.1, right_center.1) {
-                    buffer.tile_mut(y, right_center.0).map(|tile| *tile = Tile::Floor);
+                for y in std::cmp::min(left_center.1, right_center.1)
+                    ..=std::cmp::max(left_center.1, right_center.1)
+                {
+                    buffer
+                        .tile_mut(y, right_center.0)
+                        .map(|tile| *tile = Tile::Floor);
+                }
+
+                // Create walls around the corridor
+                // Horizontal part
+                for x in (std::cmp::min(left_center.0, right_center.0).saturating_sub(1))
+                    ..=(std::cmp::max(left_center.0, right_center.0) + 1)
+                {
+                    for y in (left_center.1.saturating_sub(1))..=(left_center.1 + 1) {
+                        if buffer.tile(y, x).map_or(false, |tile| *tile != Tile::Floor) {
+                            buffer.tile_mut(y, x).map(|tile| *tile = Tile::Wall);
+                        }
+                    }
+                }
+                // Vertical part
+                for y in (std::cmp::min(left_center.1, right_center.1).saturating_sub(1))
+                    ..=(std::cmp::max(left_center.1, right_center.1) + 1)
+                {
+                    for x in (right_center.0.saturating_sub(1))..=(right_center.0 + 1) {
+                        if buffer.tile(y, x).map_or(false, |tile| *tile != Tile::Floor) {
+                            buffer.tile_mut(y, x).map(|tile| *tile = Tile::Wall);
+                        }
+                    }
                 }
             }
         }

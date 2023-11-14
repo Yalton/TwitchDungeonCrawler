@@ -2,9 +2,11 @@ use crate::entities::Door;
 use std::sync::{Arc, Mutex};
 
 pub enum RoomType {
+    Entrance,
     Normal,
     Boss,
     Treasure,
+    Exit,
 }
 
 #[derive(Debug, Clone, Copy)]
