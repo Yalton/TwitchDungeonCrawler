@@ -1,6 +1,6 @@
 use std::collections::{HashSet, VecDeque};
 
-use crate::layout::{MapBuffer, Tile};
+use crate::layout::{Floor, Tile};
 
 #[derive(Debug)]
 pub struct Room {}
@@ -11,8 +11,8 @@ pub struct Dungeon {
     rooms: Vec<HashSet<(usize, usize)>>,
 }
 
-impl From<MapBuffer> for Dungeon {
-    fn from(value: MapBuffer) -> Self {
+impl From<Floor> for Dungeon {
+    fn from(value: Floor) -> Self {
         const DIRECTIONS: [(i8, i8); 4] = [(0, 1), (1, 0), (0, -1), (-1, 0)];
         let explore = |x: usize, y: usize| -> HashSet<(usize, usize)> {
             let mut room = HashSet::default();

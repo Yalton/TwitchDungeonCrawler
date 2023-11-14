@@ -1,4 +1,4 @@
-use crate::layout::{Generate, MapBuffer, Tile};
+use crate::layout::{Generate, Floor, Tile};
 
 #[derive(Debug, Clone, Default)]
 pub struct SimpleGenerator {
@@ -12,9 +12,9 @@ impl SimpleGenerator {
     }
 }
 
-impl Generate<MapBuffer> for SimpleGenerator {
-    fn generate(&mut self, _: u64) -> MapBuffer {
-        let mut buffer = MapBuffer::new(self.width, self.height);
+impl Generate<Floor> for SimpleGenerator {
+    fn generate(&mut self, _: u64) -> Floor {
+        let mut buffer = Floor::new(self.width, self.height);
 
         // For simplicity, define a single room in the middle of the map
         let room_start_x = buffer.rows() / 4;

@@ -1,4 +1,4 @@
-use crate::layout::{Generate, MapBuffer};
+use crate::layout::{Generate, Floor};
 
 #[derive(Debug, Clone)]
 pub struct SquareGenerator {
@@ -25,11 +25,11 @@ impl SquareGenerator {
     }
 }
 
-impl Generate<MapBuffer> for SquareGenerator {
-    fn generate(&mut self, _: u64) -> MapBuffer {
+impl Generate<Floor> for SquareGenerator {
+    fn generate(&mut self, _: u64) -> Floor {
         // Width or height should be at least of this size to fit another square.
         let get_next = |wh, sq| -> usize { (wh / sq + 1) * sq + 1 };
-        let mut buffer = MapBuffer::new(self.width, self.height);
+        let mut buffer = Floor::new(self.width, self.height);
 
         for h in 0..buffer.columns() {
             for w in 0..buffer.rows() {

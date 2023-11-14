@@ -1,5 +1,5 @@
 use crate::layout::gen_bsp::*;
-use crate::layout::map_buffer::*;
+use crate::layout::floor::*;
 use std::sync::Arc;
 
 pub trait Generate<T> {
@@ -7,7 +7,7 @@ pub trait Generate<T> {
 }
 
 pub struct Dungeon {
-    floors: Vec<MapBuffer>,
+    floors: Vec<Floor>,
 }
 
 impl Dungeon {
@@ -27,7 +27,7 @@ impl Dungeon {
         self.floors.push(floor);
     }
 
-    pub fn get_floor(&self, floor: usize) -> Option<&MapBuffer> {
+    pub fn get_floor(&self, floor: usize) -> Option<&Floor> {
         self.floors.get(floor)
     }
 }
@@ -41,11 +41,14 @@ mod tests {
     fn gen_3_floor_dungeon() {
         let mut rng = rand::thread_rng();
         let random_seed = rng.gen::<u64>();
+        let num_floors = 3;
         println!("gen_60_60_bsp test");
-        let dungeon = Dungeon::new(3, 80, 80, random_seed); // Generate a dungeon with 3 floors
-        match dungeon.get_floor(0) {
-            Some(floor) => println!("{}", floor.ascii()), // Print the first floor
-            None => println!("No floor found"), // Handle the error case
+        let dungeon = Dungeon::new(3, 100, 100, random_seed); // Generate a dungeon with 3 floors
+        for i in 0..num_floors {
+            match dungeon.get_floor(i) {
+                Some(floor) => println!("{}", floor.ascii()), // Print the first floor
+                None => println!("No floor found"),           // Handle the error case
+            }
         }
     }
 }

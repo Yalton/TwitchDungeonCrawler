@@ -5,9 +5,9 @@ use array2d::Array2D;
 use crate::layout::Tile;
 
 // TODO: Use as a minimap.
-pub struct MapBuffer(Array2D<Tile>);
+pub struct Floor(Array2D<Tile>);
 
-impl MapBuffer {
+impl Floor {
     pub fn new(height: usize, width: usize) -> Self {
         Self(Array2D::filled_with(Tile::default(), height, width))
     }
@@ -53,9 +53,9 @@ impl MapBuffer {
     }
 }
 
-impl fmt::Debug for MapBuffer {
+impl fmt::Debug for Floor {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("MapBuffer")
+        f.debug_struct("Floor")
             .field("width", &self.0.row_len())
             .field("height", &self.0.column_len())
             .field("buffer", &self.ascii())
@@ -69,7 +69,7 @@ mod test {
 
     #[test]
     fn ascii() {
-        let buffer = MapBuffer::new(3, 2);
+        let buffer = Floor::new(3, 2);
         let _ = buffer.ascii();
     }
 }

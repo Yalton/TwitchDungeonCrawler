@@ -1,4 +1,4 @@
-use crate::layout::{Generate, MapBuffer, Room, Tile};
+use crate::layout::{Generate, Floor, Room, Tile};
 use rand::{rngs::StdRng, Rng, SeedableRng};
 
 // Define a structure to represent a BSP tree node
@@ -116,7 +116,7 @@ impl BspNode {
     }
 
     // Create corridors and rooms
-    fn create_rooms_and_corridors(&self, buffer: &mut MapBuffer) {
+    fn create_rooms_and_corridors(&self, buffer: &mut Floor) {
         if let Some(ref room) = self.room {
             // Create walls around the room
             for y in (room.y.saturating_sub(1))..=(room.y + room.height) {
@@ -151,7 +151,7 @@ impl BspNode {
         }
     }
 
-    fn connect_child_nodes(&self, buffer: &mut MapBuffer) {
+    fn connect_child_nodes(&self, buffer: &mut Floor) {
         if let (Some(ref left), Some(ref right)) = (&self.left, &self.right) {
             // Check if both child nodes have rooms before connecting them
             if let (Some(left_room), Some(right_room)) = (left.get_room(), right.get_room()) {
@@ -203,7 +203,7 @@ impl BspNode {
     }
 
     // // Connect rooms with corridors
-    // fn create_corridors(&self, buffer: &mut MapBuffer) {
+    // fn create_corridors(&self, buffer: &mut Floor) {
     //     if let Some(ref left) = self.left {
     //         left.create_corridors(buffer);
     //     }
@@ -247,9 +247,9 @@ impl BSPGenerator {
     }
 }
 
-impl Generate<MapBuffer> for BSPGenerator {
-    fn generate(&mut self, seed: u64) -> MapBuffer {
-        let mut buffer = MapBuffer::new(self.width, self.height);
+impl Generate<Floor> for BSPGenerator {
+    fn generate(&mut self, seed: u64) -> Floor {
+        let mut buffer = Floor::new(self.width, self.height);
         let mut rng = StdRng::seed_from_u64(seed);
 
         // Create the root of the BSP tree with the size of the entire map
