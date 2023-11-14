@@ -41,6 +41,8 @@ impl Room {
 }
 
 pub struct Corridor {
+    pub start: (usize, usize),
+    pub end: (usize, usize),
     pub room1: Arc<Room>,
     pub room2: Arc<Room>,
     pub door1: Arc<Mutex<Door>>,
@@ -48,11 +50,32 @@ pub struct Corridor {
 }
 
 impl Corridor {
-    pub fn new(room1: Arc<Room>, room2: Arc<Room>) -> Self {
-        let door1 = Arc::new(Mutex::new(Door::new()));
-        let door2 = Arc::new(Mutex::new(Door::new()));
-        Arc::get_mut(&mut door1.clone()).unwrap().lock().unwrap().link(door2.clone());
-        Arc::get_mut(&mut door2.clone()).unwrap().lock().unwrap().link(door1.clone());
-        Self { room1, room2, door1, door2 }
+    pub fn new(
+        start: (usize, usize),
+        end: (usize, usize),
+        room1: Arc<Room>,
+        room2: Arc<Room>,
+    ) -> Self {
+        let door1 = Arc::new(Mutex::new(Door::new(start))); // Pass the start position to the Door constructor
+        let door2 = Arc::new(Mutex::new(Door::new(end))); // Pass the end position to the Door constructor
+
+        if let (Some(door1_mut), Some(door2_mut)) = (
+            Arc::get_mut(&mut door1.clone()),
+            Arc::get_mut(&mut door2.clone()),
+        ) {
+            if let (Ok(mut door1_lock), Ok(mut door2_lock)) = (door1_mut.lock(), door2_mut.lock()) {
+                door1_lock.link(door2.clone());
+                door2_lock.link(door1.clone());
+            }
+        }
+
+        Self {
+            start,
+            end,
+            room1,
+            room2,
+            door1,
+            door2,
+        }
     }
 }

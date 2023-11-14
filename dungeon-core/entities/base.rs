@@ -13,11 +13,12 @@ pub enum EntityType {
 pub struct Door {
     pub is_open: bool,
     pub linked_door: Option<Arc<Mutex<Door>>>,
+    pub position: (usize, usize),
 }
 
 impl Door {
-    pub fn new() -> Self {
-        Self { is_open: false, linked_door: None }
+    pub fn new(position: (usize, usize)) -> Self { // Modify this line
+        Self { is_open: false, linked_door: None, position } // Modify this line
     }
 
     pub fn link(&mut self, door: Arc<Mutex<Door>>) {

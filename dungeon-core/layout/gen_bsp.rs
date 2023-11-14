@@ -1,5 +1,7 @@
-use crate::layout::{Generate, Floor, Room, Tile};
+use crate::entities::*;
+use crate::layout::{Corridor, Floor, Generate, Room, Tile};
 use rand::{rngs::StdRng, Rng, SeedableRng};
+use std::sync::{Arc, Mutex};
 
 // Define a structure to represent a BSP tree node
 #[derive(Debug, Clone)]
@@ -14,7 +16,7 @@ struct BspNode {
 }
 
 impl BspNode {
-    fn split(&mut self, depth: usize, rng: &mut StdRng) {
+    fn split(&mut self, depth: usize, rng: &mut StdRng, buffer: &mut Floor) {
         if depth > 0 {
             // Check that there is enough space to split
             let can_split_horizontally = self.height > 3;
@@ -79,10 +81,10 @@ impl BspNode {
 
             // Only continue splitting if both children were successfully created
             if let Some(left) = &mut self.left {
-                left.split(depth - 1, rng);
+                left.split(depth - 1, rng, buffer);
             }
             if let Some(right) = &mut self.right {
-                right.split(depth - 1, rng);
+                right.split(depth - 1, rng, buffer);
             }
         } else {
             // Create a room within the partition if possible
@@ -92,12 +94,9 @@ impl BspNode {
 
             // Make sure the room is not too small
             if room_width > padding && room_height > padding {
-                self.room = Some(Room::new(
-                    self.x + padding,
-                    self.y + padding,
-                    room_width,
-                    room_height,
-                ));
+                let room = Room::new(self.x + padding, self.y + padding, room_width, room_height);
+                self.room = Some(room.clone());
+                buffer.add_room(room); // Add the room to the Floor
             }
         }
     }
@@ -159,6 +158,27 @@ impl BspNode {
                 let left_center = left_room.center();
                 let right_center = right_room.center();
 
+                // Determine the positions of the doors
+                let door1_position = (left_center.0, std::cmp::max(left_center.1, right_center.1));
+                let door2_position = (right_center.0, std::cmp::min(left_center.1, right_center.1));
+
+                // Create the doors
+                // let door1 = Arc::new(Mutex::new(Door::new(door1_position)));
+                // let door2 = Arc::new(Mutex::new(Door::new(door2_position)));
+                // door1.lock().unwrap().link(door2.clone());
+                // door2.lock().unwrap().link(door1.clone());
+
+                // Create the corridor
+                let corridor = Corridor::new(
+                    door1_position,
+                    door2_position,
+                    Arc::new(left_room.clone()),  // Wrap with Arc::new()
+                    Arc::new(right_room.clone()), // Wrap with Arc::new()
+                );
+
+                // Add the corridor to the Floor
+                buffer.add_corridor(corridor);
+
                 // Connect those points with an L-shaped corridor
                 // Horizontal part
                 for x in std::cmp::min(left_center.0, right_center.0)
@@ -201,38 +221,6 @@ impl BspNode {
             }
         }
     }
-
-    // // Connect rooms with corridors
-    // fn create_corridors(&self, buffer: &mut Floor) {
-    //     if let Some(ref left) = self.left {
-    //         left.create_corridors(buffer);
-    //     }
-    //     if let Some(ref right) = self.right {
-    //         right.create_corridors(buffer);
-    //     }
-    //     if self.left.is_some() && self.right.is_some() {
-    //         // We have two child nodes, connect their rooms
-    //         if let (Some(ref left_room), Some(ref right_room)) = (
-    //             self.left.as_ref().unwrap().room,
-    //             self.right.as_ref().unwrap().room,
-    //         ) {
-    //             // Connect the center points of the two rooms with a corridor
-    //             let start_x = left_room.x + left_room.width / 2;
-    //             let start_y = left_room.y + left_room.height / 2;
-    //             let end_x = right_room.x + right_room.width / 2;
-    //             let end_y = right_room.y + right_room.height / 2;
-
-    //             // Create a horizontal corridor
-    //             for x in std::cmp::min(start_x, end_x)..=std::cmp::max(start_x, end_x) {
-    //                 buffer.tile_mut(start_y, x).map(|tile| *tile = Tile::Floor);
-    //             }
-    //             // Create a vertical corridor
-    //             for y in std::cmp::min(start_y, end_y)..=std::cmp::max(start_y, end_y) {
-    //                 buffer.tile_mut(y, end_x).map(|tile| *tile = Tile::Floor);
-    //             }
-    //         }
-    //     }
-    // }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -265,7 +253,7 @@ impl Generate<Floor> for BSPGenerator {
 
         // Perform the splitting
         let depth = 6; // Depth can be adjusted based on desired complexity
-        root.split(depth, &mut rng);
+        root.split(depth, &mut rng, &mut buffer);
 
         // Use the BSP tree to create rooms and corridors
         root.create_rooms_and_corridors(&mut buffer);
