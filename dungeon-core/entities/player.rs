@@ -1,9 +1,7 @@
-use std::time::{SystemTime, UNIX_EPOCH};
-use std::any::Any;
+use std::time::SystemTime;
 
 use crate::entities::base::*;
 use crate::items::*;
-use crate::math::*;
 
 #[derive(Debug, Clone)]
 pub struct Player {
@@ -17,7 +15,8 @@ pub struct Player {
     health: i32,
     damage: i32,
     speed: i32,
-    defense: f32, // Percentage
+    defense: f32,
+    // Percentage
     block: f32,   // Value or Percentage
 
     // Resists

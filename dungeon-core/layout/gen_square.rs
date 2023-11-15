@@ -1,43 +1,44 @@
-use crate::layout::{Generate, Floor};
+use euclid::Vector2D;
+
+use crate::layout::{MapBuffer, TileUnit};
+use crate::utility::Generator;
 
 #[derive(Debug, Clone)]
 pub struct SquareGenerator {
-    width: usize,
-    height: usize,
-    side: usize,
+    size: Vector2D<u32, TileUnit>,
+    side: u32,
 }
 
 impl SquareGenerator {
-    pub fn new(width: usize, height: usize, side: usize) -> Self {
+    pub fn new(size: Vector2D<u32, TileUnit>, side: u32) -> Self {
         if side <= 2 {
             panic!("side should be at least of size 2");
         }
 
-        if side > width || side > height {
+        if side > size.x || side > size.y {
             panic!("width & height should be at least as long as side");
         };
 
         Self {
-            width,
-            height,
+            size,
             side,
         }
     }
 }
 
-impl Generate<Floor> for SquareGenerator {
-    fn generate(&mut self, _: u64) -> Floor {
+impl Generator<MapBuffer> for SquareGenerator {
+    fn generate(&mut self, _: u64) -> MapBuffer {
         // Width or height should be at least of this size to fit another square.
-        let get_next = |wh, sq| -> usize { (wh / sq + 1) * sq + 1 };
-        let mut buffer = Floor::new(self.width, self.height);
+        let get_next = |wh, sq| -> u32 { (wh / sq + 1) * sq + 1 };
+        let mut buffer = MapBuffer::new(self.size.y as usize, self.size.x as usize);
 
-        for h in 0..buffer.columns() {
-            for w in 0..buffer.rows() {
-                let tile = buffer.tile_mut(w, h).expect("should be in range");
-                match (w, h, self.side.wrapping_sub(1)) {
+        for r in 0..buffer.as_ref().column_len() as u32 {
+            for c in 0..buffer.as_ref().row_len() as u32 {
+                let tile = buffer.tile_mut((r as i32, c as i32).into()).expect("should be in range");
+                match (c, r, self.side.wrapping_sub(1)) {
                     // Keep the unoccupiable chasm.
-                    (w, _, s) if self.width < get_next(w, s) && w % s != 0 => continue,
-                    (_, h, s) if self.height < get_next(h, s) && h % s != 0 => continue,
+                    (w, _, s) if self.size.y < get_next(w, s) && w % s != 0 => continue,
+                    (_, h, s) if self.size.x < get_next(h, s) && h % s != 0 => continue,
 
                     // Apply tile changes.
                     (w, _, s) if w == 0 || w % s == 0 => tile.wall(),
@@ -59,44 +60,51 @@ mod test {
     #[should_panic]
     fn gen_side_1() {
         println!("gen_side_1 test");
-        let mut gen = SquareGenerator::new(5, 5, 1);
-        println!("{}", gen.generate(0).ascii());
+        let mut gen = SquareGenerator::new((5, 5).into(), 1);
+        println!("{}", gen.generate(0).to_string());
     }
 
     #[test]
     fn gen_side_3() {
         println!("gen_side_3 test");
-        let mut gen = SquareGenerator::new(5, 5, 3);
-        println!("{}", gen.generate(0).ascii());
+        let mut gen = SquareGenerator::new((5, 5).into(), 3);
+        println!("{}", gen.generate(0).to_string());
     }
 
     #[test]
     fn gen_side_4() {
         println!("gen_side_4 test");
-        let mut gen = SquareGenerator::new(5, 5, 4);
-        println!("{}", gen.generate(0).ascii());
+        let mut gen = SquareGenerator::new((5, 5).into(), 4);
+        println!("{}", gen.generate(0).to_string());
     }
 
     #[test]
     fn gen_side_5() {
         println!("gen_side_5 test");
-        let mut gen = SquareGenerator::new(5, 5, 5);
-        println!("{}", gen.generate(0).ascii());
+        let mut gen = SquareGenerator::new((5, 5).into(), 5);
+        println!("{}", gen.generate(0).to_string());
     }
 
     #[test]
     #[should_panic]
     fn gen_side_7() {
         println!("gen_side_5 test");
-        let mut gen = SquareGenerator::new(5, 5, 7);
-        println!("{}", gen.generate(0).ascii());
+        let mut gen = SquareGenerator::new((5, 5).into(), 7);
+        println!("{}", gen.generate(0).to_string());
+    }
+
+    #[test]
+    fn gen_side_20() {
+        println!("gen_side_5 test");
+        let mut gen = SquareGenerator::new((20, 20).into(), 5);
+        println!("{}", gen.generate(0).to_string());
     }
 
     #[test]
     #[ignore]
     fn gen_side_k() {
         println!("gen_side_k test");
-        let mut gen = SquareGenerator::new(1000, 1000, 5);
-        println!("{}", gen.generate(0).ascii());
+        let mut gen = SquareGenerator::new((1000, 1000).into(), 5);
+        println!("{}", gen.generate(0).to_string());
     }
 }
