@@ -1,10 +1,18 @@
 use std::any::Any;
 
 
+pub enum ItemType {
+    Weapon,
+    Armor,
+    PassiveEquipable,
+    Consumable,
+}
+
+
 pub trait Item: Any {
     fn get_id(&self) -> u32;
 
-    fn as_any(&self) -> &dyn Any;
+    // fn as_any(&self) -> &dyn Any;
 
 }
 
