@@ -1,7 +1,7 @@
-pub use base::*;
-pub use player::*;
-pub use enemy::*;
+pub use entity::*;
+pub use actors::*;
+pub use rigid::*;
 
-mod base;
-mod player;
-mod enemy;
+mod entity;
+mod actors;
+mod rigid;

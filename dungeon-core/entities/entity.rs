@@ -10,6 +10,22 @@ pub enum EntityType {
     Item,
 }
 
+pub enum Direction {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+pub trait Entity {
+    fn entity_type(&self) -> EntityType;
+    fn location(&self) -> Location;
+    fn rotation(&self) -> Rotation;
+    fn set_location(&mut self, location: Location);
+    fn set_rotation(&mut self, rotation: Rotation);
+    fn receive_interaction(&mut self, interactor: &mut dyn Entity);
+}
+
 pub struct Door {
     pub is_open: bool,
     pub linked_door: Option<Arc<Mutex<Door>>>,
@@ -41,16 +57,3 @@ impl Door {
         }
     }
 }
-
-pub trait Entity {
-    fn entity_type(&self) -> EntityType;
-    fn location(&self) -> Location;
-    fn rotation(&self) -> Rotation;
-    fn set_location(&mut self, location: Location);
-    fn set_rotation(&mut self, rotation: Rotation);
-}
-
-// pub trait Door: Entity {
-//     fn unlock(&self, entity: &mut Box<dyn Entity>);
-//     fn lock(&self, entity: &mut Box<dyn Entity>);
-// }

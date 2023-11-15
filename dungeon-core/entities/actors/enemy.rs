@@ -1,7 +1,8 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 use std::any::Any;
 
-use crate::entities::base::*;
+use crate::entities::entity::*;
+use crate::entities::actors::components::*;
 use crate::items::*;
 use crate::math::*;
 
@@ -10,16 +11,9 @@ pub struct Enemy {
     name: String,
     spawn_time: SystemTime,
 
-    // Stats
-    health: i32,
-    damage: i32,
-    speed: i32,
-    defense: f32, // Percentage
-
-    // Resists
-    bleed_resist: f32,
-    blight_resist: f32,
-    diarrhea_resist: f32,
+    // Use Stats and Resistances components
+    stats: Stats,
+    resistances: Resistances,
 
     // Entity properties
     location: Location,
@@ -46,6 +40,10 @@ impl Entity for Enemy {
     fn set_rotation(&mut self, rotation: Rotation) {
         self.rotation = rotation;
     }
+    fn receive_interaction(&mut self, interactor: &mut dyn Entity)
+    {
+        
+    }
 }
 
 // Example instantiation of an Enemy
@@ -54,15 +52,18 @@ impl Enemy {
         Enemy {
             name,
             spawn_time: SystemTime::now(),
-            health: 100,
-            damage: 10,
-            speed: 5,
-            defense: 0.1, // 10%
+            stats: Stats {
+                health: 100.0,
+                damage: 10.0,
+                speed: 5,
+                defense: 0.1, // 10%
+            },
 
-            // Set default resistances
-            bleed_resist: 0.0,
-            blight_resist: 0.0,
-            diarrhea_resist: 0.0,
+            resistances: Resistances {
+                bleed_resist: 0.0,
+                blight_resist: 0.0,
+                diarrhea_resist: 0.0,
+            },
 
             // Set default location and rotation
             location: Location { x: 0.0, y: 0.0 },
