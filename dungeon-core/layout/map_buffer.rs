@@ -83,8 +83,8 @@ impl MapBuffer {
 
 impl std::fmt::Display for MapBuffer {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let capacity = self.0.num_elements() + self.0.column_len();
-        let mut buffer = String::with_capacity(capacity);
+        let tiles_n_newlines = self.0.num_elements() + self.0.column_len();
+        let mut buffer = String::with_capacity(tiles_n_newlines);
 
         self.0.rows_iter().for_each(|x| {
             x.for_each(|x: &TileData| {

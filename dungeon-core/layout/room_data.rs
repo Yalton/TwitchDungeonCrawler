@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use euclid::Vector2D;
+use hecs::World;
 use serde::Serialize;
 
 use crate::layout::{Tile, TileData, TileUnit};
@@ -8,9 +9,12 @@ use crate::layout::{Tile, TileData, TileUnit};
 #[derive(Debug, Default)]
 pub struct RoomBuilder {
     tiles: HashMap<Vector2D<i32, TileUnit>, TileData>,
+    // world: World,
 }
 
+// TODO: Add entity by tags methods.
 impl RoomBuilder {
+    /// Creates an empty room.
     pub fn new() -> Self {
         Self::default()
     }
@@ -32,9 +36,7 @@ impl RoomBuilder {
 
     // sort
     pub fn build(self) -> Room {
-        Room {
-            tiles: self.tiles.into_iter().map(|(k, v)| v.with_pos(k)).collect(),
-        }
+        Room::new(self.tiles.into_iter().map(|(k, v)| v.with_pos(k)))
     }
 }
 
@@ -42,15 +44,25 @@ impl RoomBuilder {
 #[derive(Debug, Serialize)]
 pub struct Room {
     tiles: Vec<Tile>,
+    // TODO: Custom serde serialize?
+    // #[serde(skip_serializing)]
+    // world: World,
 }
 
 impl Room {
-    pub fn builder() -> RoomBuilder {
-        RoomBuilder::new()
+    fn new<T: Iterator<Item = Tile>>(tile: T) -> Self {
+        let mut tiles: Vec<_> = tile.collect();
+        tiles.sort_by(|lhs, rhs| {
+            let by_x = || lhs.pos.x.cmp(&rhs.pos.x);
+            let by_y = || lhs.pos.y.cmp(&rhs.pos.y);
+            by_x().then_with(by_y)
+        });
+
+        let world = World::new();
+        Self { tiles }
     }
 
-    /// Returns `true` if the room contains a tile with a position `pos`.
-    pub fn contains(&self, pos: Vector2D<i32, TileUnit>) -> bool {
-        self.tiles.iter().any(|tile| tile.pos == pos)
+    pub fn builder() -> RoomBuilder {
+        RoomBuilder::new()
     }
 }

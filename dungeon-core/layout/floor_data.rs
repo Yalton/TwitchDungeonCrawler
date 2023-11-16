@@ -1,4 +1,11 @@
+use std::collections::HashMap;
 
-pub struct Floor {}
+use crate::layout::Room;
+
+pub type RoomId = u32;
+
+pub struct Floor {
+    rooms: HashMap<RoomId, Room>,
+}
 
 impl Floor {}

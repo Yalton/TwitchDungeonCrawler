@@ -2,6 +2,7 @@ pub use map_buffer::*;
 pub use room_data::*;
 pub use tile_data::*;
 
+mod floor_data;
 mod gen_binary;
 mod gen_square;
 mod map_buffer;

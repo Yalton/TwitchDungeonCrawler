@@ -47,11 +47,11 @@ impl std::fmt::Display for TileData {
 #[derive(Debug, Clone, Serialize)]
 pub struct Tile {
     pub pos: Vector2D<i32, TileUnit>,
-    pub dat: TileData,
+    pub data: TileData,
 }
 
 impl Tile {
-    pub fn new(pos: Vector2D<i32, TileUnit>, dat: TileData) -> Self {
-        Self { pos, dat }
+    pub fn new(pos: Vector2D<i32, TileUnit>, data: TileData) -> Self {
+        Self { pos, data }
     }
 }

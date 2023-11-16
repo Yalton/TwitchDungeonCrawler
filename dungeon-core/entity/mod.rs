@@ -1,59 +1,56 @@
-use std::any::Any;
+use euclid::Vector2D;
+use hecs::World;
 
-pub use component::*;
-pub use controller::*;
+use crate::layout::TileUnit;
 
-mod component;
-mod controller;
+pub struct Entity {}
 
-#[derive(Default)]
-pub struct EntityBuilder {
-    components: Vec<Box<dyn Any>>,
-    controller: Option<Box<dyn Controller>>,
+#[derive(Debug, Clone)]
+pub struct Attribute {}
+
+#[derive(Debug, Default)]
+pub struct Location {
+    pos: Vector2D<i32, TileUnit>,
 }
 
-impl EntityBuilder {
-    pub fn with<T: Component>(mut self, component: T) -> Self {
-        self.components.push(Box::new(component));
+#[derive(Debug, Clone, Copy)]
+pub struct Tag(&'static str);
+
+impl Tag {
+    const UNDEAD: Tag = Tag::new("undead");
+
+    pub const fn new(tag: &'static str) -> Self {
+        Self(tag)
+    }
+
+    pub fn is_full(&self, tag: &'static str) -> bool {
+        self.0.eq(tag)
+    }
+
+    pub fn is_part(&self, tag: &'static str) -> bool {
+        self.0.starts_with(tag)
+    }
+}
+
+#[derive(Debug, Default)]
+pub struct Tags {
+    tag: Vec<Tag>,
+}
+
+impl Tags {
+    pub fn with(mut self, tag: Tag) -> Self {
+        self.tag.push(tag);
         self
     }
-
-    pub fn build<T: Controller>(self, controller: T) -> Entity {
-        Entity::new(self.components, Box::new(controller))
-    }
 }
 
-pub struct Entity {
-    components: Vec<Box<dyn Any>>,
-    controller: Box<dyn Controller>,
-}
+pub struct Registry {}
 
-impl Entity {
-    fn new(components: Vec<Box<dyn Any>>, controller: Box<dyn Controller>) -> Self {
-        Self { components, controller }
-    }
+fn foo() {
+    let mut world = World::default();
+    // let mut schedule = hecs::Schedule::default();
 
-    pub fn get<T: Component>(&self) -> Option<&T> {
-        self.components.iter().find_map(|x| x.downcast_ref::<T>())
-    }
+    let enemy = (Location::default(), Tags::default().with(Tag::UNDEAD));
 
-    pub fn builder() -> EntityBuilder {
-        EntityBuilder::default()
-    }
-}
-
-#[cfg(test)]
-mod test {
-    use super::*;
-
-    #[test]
-    pub fn usage() {
-        let entity = Entity::builder()
-            .with(DebugComponent {})
-            .with(DebugComponent {})
-            .build(EnvController {});
-
-        let t1 = entity.get::<DebugComponent>();
-        assert!(t1.is_some())
-    }
+    let handle = world.spawn((Location::default(), Location::default()));
 }

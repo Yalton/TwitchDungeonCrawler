@@ -16,8 +16,9 @@ load = []
 serde = { version = "1.0.192", features = ["derive", "rc"] }
 array2d = { version = "0.3.0", features = ["serde"] }
 euclid = { version = "0.22.9", features = ["serde"] }
+hecs = { version = "0.10.4", features = ["macros", "serde"] }
 
 tracing = { version = "0.1.40" }
 thiserror = { version = "1.0.50" }
 time = { version = "0.3.30", features = ["serde"] }
-rand = "0.8.5"
+rand = { version = "0.8.5" }

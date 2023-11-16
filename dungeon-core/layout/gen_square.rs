@@ -30,11 +30,10 @@ impl Generator<MapBuffer> for SquareGenerator {
         let mut buffer = MapBuffer::new(self.size.y, self.size.x);
 
         // TODO: Make sure there are no typos in the loop.
+        // TODO: Doors.
         for r in 0..buffer.as_ref().column_len() as i32 {
             for c in 0..buffer.as_ref().row_len() as i32 {
-                let tile = buffer
-                    .tile_mut((r as i32, c as i32).into())
-                    .expect("should be in range");
+                let tile = buffer.tile_mut((r, c).into()).expect("should be in range");
                 match (c, r, self.side.wrapping_sub(1)) {
                     // Keep the unoccupiable chasm.
                     (w, _, s) if self.size.y < get_next(w, s) && w % s != 0 => continue,
@@ -52,6 +51,7 @@ impl Generator<MapBuffer> for SquareGenerator {
     }
 }
 
+// cargo test -- --test-threads=1
 #[cfg(test)]
 mod test {
     use super::*;
@@ -59,28 +59,24 @@ mod test {
     #[test]
     #[should_panic]
     fn gen_side_1() {
-        println!("gen_side_1 test");
         let mut gen = SquareGenerator::new((5, 5).into(), 1);
         println!("{}", gen.generate(0).to_string());
     }
 
     #[test]
     fn gen_side_3() {
-        println!("gen_side_3 test");
         let mut gen = SquareGenerator::new((5, 5).into(), 3);
         println!("{}", gen.generate(0).to_string());
     }
 
     #[test]
     fn gen_side_4() {
-        println!("gen_side_4 test");
         let mut gen = SquareGenerator::new((5, 5).into(), 4);
         println!("{}", gen.generate(0).to_string());
     }
 
     #[test]
     fn gen_side_5() {
-        println!("gen_side_5 test");
         let mut gen = SquareGenerator::new((5, 5).into(), 5);
         println!("{}", gen.generate(0).to_string());
     }
@@ -88,14 +84,12 @@ mod test {
     #[test]
     #[should_panic]
     fn gen_side_7() {
-        println!("gen_side_5 test");
         let mut gen = SquareGenerator::new((5, 5).into(), 7);
         println!("{}", gen.generate(0).to_string());
     }
 
     #[test]
     fn gen_side_20() {
-        println!("gen_side_5 test");
         let mut gen = SquareGenerator::new((20, 20).into(), 5);
         println!("{}", gen.generate(0).to_string());
     }
@@ -103,7 +97,6 @@ mod test {
     #[test]
     #[ignore]
     fn gen_side_k() {
-        println!("gen_side_k test");
         let mut gen = SquareGenerator::new((1000, 1000).into(), 5);
         println!("{}", gen.generate(0).to_string());
     }
