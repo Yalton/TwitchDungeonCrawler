@@ -10,6 +10,14 @@ import { Stage, Container, Sprite, Text } from "@pixi/react";
 import reactLogo from "/react.svg";
 import viteLogo from "/vite.svg";
 
+const spritesData = [
+  { x: 0, y: 0, id: "/bunny.png" },
+  { x: 1, y: 0, id: "/bunny.png" },
+  { x: 2, y: 0, id: "/bunny.png" },
+  { x: 3, y: 0, id: "/bunny.png" },
+  // Add more sprites as needed
+];
+
 function Game() {
   let width = window.innerWidth;
   let height = window.innerHeight;
@@ -36,10 +44,9 @@ function Game() {
   return (
     <Stage width={width} height={height} options={{ backgroundColor: 0xeef1f5 }}>
       <Container position={[0, 0]}>
-        <Sprite x={0} y={0} image="/bunny.png" />
-        <Sprite x={1} y={0} image="/bunny.png" />
-        <Sprite x={2} y={0} image="/bunny.png" />
-        <Sprite x={3} y={0} image="/bunny.png" />
+        {spritesData.map((sprite, index) => (
+          <Sprite key={index} x={sprite.x} y={sprite.y} image={sprite.id} />
+        ))}
       </Container>
     </Stage>
   );
