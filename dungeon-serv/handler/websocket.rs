@@ -1,7 +1,7 @@
 use std::net::SocketAddr;
 
-use axum::extract::{ConnectInfo, State};
 use axum::extract::ws::{WebSocket, WebSocketUpgrade};
+use axum::extract::{ConnectInfo, State};
 use axum::response::Response;
 
 use crate::service::Dungeon;

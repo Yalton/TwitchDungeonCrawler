@@ -1,8 +1,9 @@
 use euclid::Vector2D;
+use serde::Serialize;
 
 pub struct TileUnit;
 
-#[derive(Debug, Copy, Clone, Default, Eq, PartialEq)]
+#[derive(Debug, Copy, Clone, Default, Eq, PartialEq, Serialize)]
 pub enum TileData {
     #[default]
     Chasm,
@@ -43,7 +44,7 @@ impl std::fmt::Display for TileData {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Serialize)]
 pub struct Tile {
     pub pos: Vector2D<i32, TileUnit>,
     pub dat: TileData,

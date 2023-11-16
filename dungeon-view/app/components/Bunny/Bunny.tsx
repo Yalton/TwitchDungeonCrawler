@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {Container, Sprite, Stage, useTick} from "@pixi/react"
-import bunnyImage from '../../assets/bunny.png';
+import bunnyImage from '/bunny.png';
 
 let i = 0;
 const Bunny = () => {

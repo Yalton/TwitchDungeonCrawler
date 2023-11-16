@@ -1,7 +1,7 @@
-pub use entity::*;
 pub use actors::*;
+pub use entity::*;
 pub use rigid::*;
 
-mod entity;
 mod actors;
+mod entity;
 mod rigid;

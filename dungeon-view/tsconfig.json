@@ -28,6 +28,6 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": [
-    "components", "assets/**/*", "custom.d.ts"
+    "app/**/*", "assets/**/*", "custom.d.ts"
   ]
 }

@@ -3,14 +3,15 @@ use std::collections::VecDeque;
 use array2d::Array2D;
 use euclid::Vector2D;
 
-use crate::layout::{Room, RoomBuilder, TileData, TileUnit};
-use crate::utility::DIRECTIONS;
+use crate::layout::*;
 
 pub struct MapBuffer(Array2D<TileData>);
 
 impl MapBuffer {
     /// Creates a new zeroed buffer of size `rows` by `cols`.
-    pub fn new(rows: usize, cols: usize) -> Self {
+    pub fn new(rows: i32, cols: i32) -> Self {
+        let rows = usize::try_from(rows).unwrap_or(1);
+        let cols = usize::try_from(cols).unwrap_or(1);
         Self(Array2D::filled_with(TileData::default(), rows, cols))
     }
 
@@ -38,7 +39,7 @@ impl MapBuffer {
     }
 
     /// Explores the room starting with position `pos`.
-    pub fn explore(&self, pos: Vector2D<i32, TileUnit>) -> RoomBuilder {
+    fn explore(&self, pos: Vector2D<i32, TileUnit>) -> RoomBuilder {
         let mut room = Room::builder();
         let mut stack = VecDeque::from([pos]);
 
@@ -62,11 +63,13 @@ impl MapBuffer {
 
     pub fn rooms(self) -> Vec<Room> {
         let mut rooms = Vec::new();
+
         for r in 0..self.as_ref().column_len() {
             for c in 0..self.as_ref().row_len() {
                 let pos = Vector2D::new(r as i32, c as i32);
                 let tile = self.tile(pos).expect("should be in range");
                 let seen = rooms.iter().any(|x: &RoomBuilder| x.contains(pos));
+                // TODO: Fix next rooms.
                 if tile.is_room() && !seen {
                     rooms.push(self.explore(pos));
                 }

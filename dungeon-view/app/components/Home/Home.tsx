@@ -4,18 +4,18 @@ import {QueryClient, QueryClientProvider, useQuery} from "@tanstack/react-query"
 
 import reactLogo from '/react.svg'
 import viteLogo from '/vite.svg'
-import './App.css'
+// import './App.css'
 
-import Bunnies from "./scenes/Bunny.tsx";
+import Bunnies from "../Bunny/Bunny";
 
-function App() {
-    const WS_URL = 'http://127.0.0.1:3000/websocket';
+function Home() {
+    const WS_URL = 'ws://127.0.0.1:3000/websocket';
     const [isSignedIn, setIsSignedIn] = useState(false); // State to track if user is signed in
     // const [count, setCount] = useState(0)
     const {} = useQuery({
         queryKey: ['repoData'],
         queryFn: () =>
-            fetch('http://127.0.0.1:3000/status').then(
+            fetch('ws://127.0.0.1:3000/status').then(
                 (res) => res.json(),
             ),
     })
@@ -88,7 +88,7 @@ function App() {
 const AppWithProviders = () => {
     const client = new QueryClient()
     return (<QueryClientProvider client={client}>
-        <App/>
+        <Home/>
     </QueryClientProvider>);
 }
 

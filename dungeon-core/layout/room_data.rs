@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use euclid::Vector2D;
+use serde::Serialize;
 
 use crate::layout::{Tile, TileData, TileUnit};
 
@@ -32,13 +33,13 @@ impl RoomBuilder {
     // sort
     pub fn build(self) -> Room {
         Room {
-            tiles: self.tiles.into_iter().map(|(k, v)| v.with_pos(k)).collect()
+            tiles: self.tiles.into_iter().map(|(k, v)| v.with_pos(k)).collect(),
         }
     }
 }
 
 // serde
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub struct Room {
     tiles: Vec<Tile>,
 }

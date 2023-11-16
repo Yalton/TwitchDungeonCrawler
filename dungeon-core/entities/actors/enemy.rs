@@ -1,10 +1,10 @@
-use std::time::{SystemTime, UNIX_EPOCH};
+use crate::layout::Tile;
 use std::any::Any;
+use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::entities::entity::*;
 use crate::entities::actors::components::*;
+use crate::entities::entity::*;
 use crate::items::*;
-use crate::math::*;
 
 #[derive(Debug, Clone)]
 pub struct Enemy {
@@ -16,7 +16,7 @@ pub struct Enemy {
     resistances: Resistances,
 
     // Entity properties
-    location: Location,
+    location: Tile,
     rotation: Rotation,
 }
 
@@ -25,30 +25,27 @@ impl Entity for Enemy {
         EntityType::Enemy
     }
 
-    fn location(&self) -> Location {
-        self.location
+    fn location(&self) -> Tile {
+        self.location.clone()
     }
 
     fn rotation(&self) -> Rotation {
-        self.rotation
+        self.rotation.clone()
     }
 
-    fn set_location(&mut self, location: Location) {
+    fn set_location(&mut self, location: Tile) {
         self.location = location;
     }
 
     fn set_rotation(&mut self, rotation: Rotation) {
         self.rotation = rotation;
     }
-    fn receive_interaction(&mut self, interactor: &mut dyn Entity)
-    {
-        
-    }
+    fn receive_interaction(&mut self, interactor: &mut dyn Entity) {}
 }
 
 // Example instantiation of an Enemy
 impl Enemy {
-    pub fn new(name: String) -> Self {
+    pub fn new(name: String, tile: Tile) -> Self {
         Enemy {
             name,
             spawn_time: SystemTime::now(),
@@ -66,8 +63,8 @@ impl Enemy {
             },
 
             // Set default location and rotation
-            location: Location { x: 0.0, y: 0.0 },
-            rotation: Rotation::new(0.0),
+            location: tile,
+            rotation: Rotation::new(Direction::Right),
         }
     }
 }

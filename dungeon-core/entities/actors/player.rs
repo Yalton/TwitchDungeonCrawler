@@ -1,11 +1,10 @@
-use std::any::Any;
+use crate::layout::Tile;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::entities::actors::components::*;
 use crate::entities::actors::Actor;
 use crate::entities::entity::*;
 use crate::items::*;
-use crate::math::*;
 
 #[derive(Debug, Clone)]
 pub struct Player {
@@ -26,58 +25,50 @@ pub struct Player {
     consumables: Vec<Consumable>,
 
     // Entity properties
-    location: Location,
+    location: Tile,
     rotation: Rotation,
 }
+
+// let player = Entity::.with_player(username).build()
 
 impl Entity for Player {
     fn entity_type(&self) -> EntityType {
         EntityType::Player
     }
 
-    fn location(&self) -> Location {
-        self.location
+    fn location(&self) -> Tile {
+        self.location.clone()
     }
 
     fn rotation(&self) -> Rotation {
-        self.rotation
+        self.rotation.clone()
     }
 
-    fn set_location(&mut self, location: Location) {
+    fn set_location(&mut self, location: Tile) {
         self.location = location;
     }
 
     fn set_rotation(&mut self, rotation: Rotation) {
         self.rotation = rotation;
     }
-    fn receive_interaction(&mut self, interactor: &mut dyn Entity)
-    {
-
-    }
+    fn receive_interaction(&mut self, interactor: &mut dyn Entity) {}
 }
 
 impl Actor for Player {
-
-    fn move_to(&mut self, location: Location)
-    {
+    fn move_to(&mut self, location: Tile) {
         self.set_location(location)
     }
-    fn deal_damage(&self, target: &mut dyn Actor, damage: f32)
-    {
+    fn deal_damage(&self, target: &mut dyn Actor, damage: f32) {
         target.receive_damage(damage);
     }
-    fn receive_damage(&mut self, damage: f32)
-    {
+    fn receive_damage(&mut self, damage: f32) {
         self.stats.health = self.stats.health - damage * (1.0 - self.stats.defense);
     }
-    fn interact(&self, target: &mut dyn Actor)
-    {
-        
-    }
+    fn interact(&self, target: &mut dyn Actor) {}
 }
 // Example instantiation of a Player
 impl Player {
-    pub fn new(name: String, team: i32) -> Self {
+    pub fn new(name: String, team: i32, tile: Tile) -> Self {
         Player {
             name,
             join_time: SystemTime::now(),
@@ -105,20 +96,17 @@ impl Player {
             consumables: Vec::new(),
 
             // Set default location and rotation
-            location: Location { x: 0.0, y: 0.0 },
-            rotation: Rotation::new(0.0),
+            location: tile,
+            rotation: Rotation::new(Direction::Right),
         }
     }
 
-    // pub fn add_item(&mut self, item: Box<dyn Item>) {
-    //     if let Some(weapon) = item.as_any().downcast_ref::<Weapon>() {
-    //         self.weapons.push(weapon.clone());
-    //     } else if let Some(armor) = item.as_any().downcast_ref::<Armor>() {
-    //         self.armor.push(armor.clone());
-    //     } else if let Some(passive_equipable) = item.as_any().downcast_ref::<PassiveEquipable>() {
-    //         self.passive_equipables.push(passive_equipable.clone());
-    //     } else if let Some(consumable) = item.as_any().downcast_ref::<Consumable>() {
-    //         self.consumables.push(consumable.clone());
-    //     }
-    // }
+    pub fn add_item(&mut self, item: Item) {
+        match item {
+            Item::Weapon(x) => self.weapons.push(x),
+            Item::Armor(x) => self.armor.push(x),
+            Item::PassiveEquipable(x) => self.passive_equipables.push(x),
+            Item::Consumable(x) => self.consumables.push(x),
+        }
+    }
 }

@@ -1,9 +1,9 @@
 pub use actor::*;
-pub use player::*;
-pub use enemy::*;
 pub use components::*;
+pub use enemy::*;
+pub use player::*;
 
 mod actor;
-mod player;
-mod enemy;
 mod components;
+mod enemy;
+mod player;

@@ -5,12 +5,12 @@ use crate::utility::Generator;
 
 #[derive(Debug, Clone)]
 pub struct SquareGenerator {
-    size: Vector2D<u32, TileUnit>,
-    side: u32,
+    size: Vector2D<i32, TileUnit>,
+    side: i32,
 }
 
 impl SquareGenerator {
-    pub fn new(size: Vector2D<u32, TileUnit>, side: u32) -> Self {
+    pub fn new(size: Vector2D<i32, TileUnit>, side: i32) -> Self {
         if side <= 2 {
             panic!("side should be at least of size 2");
         }
@@ -19,22 +19,22 @@ impl SquareGenerator {
             panic!("width & height should be at least as long as side");
         };
 
-        Self {
-            size,
-            side,
-        }
+        Self { size, side }
     }
 }
 
 impl Generator<MapBuffer> for SquareGenerator {
     fn generate(&mut self, _: u64) -> MapBuffer {
         // Width or height should be at least of this size to fit another square.
-        let get_next = |wh, sq| -> u32 { (wh / sq + 1) * sq + 1 };
-        let mut buffer = MapBuffer::new(self.size.y as usize, self.size.x as usize);
+        let get_next = |wh, sq| -> i32 { (wh / sq + 1) * sq + 1 };
+        let mut buffer = MapBuffer::new(self.size.y, self.size.x);
 
-        for r in 0..buffer.as_ref().column_len() as u32 {
-            for c in 0..buffer.as_ref().row_len() as u32 {
-                let tile = buffer.tile_mut((r as i32, c as i32).into()).expect("should be in range");
+        // TODO: Make sure there are no typos in the loop.
+        for r in 0..buffer.as_ref().column_len() as i32 {
+            for c in 0..buffer.as_ref().row_len() as i32 {
+                let tile = buffer
+                    .tile_mut((r as i32, c as i32).into())
+                    .expect("should be in range");
                 match (c, r, self.side.wrapping_sub(1)) {
                     // Keep the unoccupiable chasm.
                     (w, _, s) if self.size.y < get_next(w, s) && w % s != 0 => continue,

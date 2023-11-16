@@ -1,19 +1,21 @@
-use std::any::Any;
+// pub enum ItemType {
+//     Weapon,
+//     Armor,
+//     PassiveEquipable,
+//     Consumable,
+// }
 
+// pub trait Item: Clone {
+//     fn get_id(&self) -> u32;
+//     fn get_type(&self) -> ItemType;
+// }
 
-pub enum ItemType {
-    Weapon,
-    Armor,
-    PassiveEquipable,
-    Consumable,
-}
-
-
-pub trait Item: Any {
-    fn get_id(&self) -> u32;
-
-    // fn as_any(&self) -> &dyn Any;
-
+#[derive(Debug, Clone)]
+pub enum Item {
+    Weapon(Weapon),
+    Armor(Armor),
+    PassiveEquipable(PassiveEquipable),
+    Consumable(Consumable),
 }
 
 #[derive(Debug, Clone)]
@@ -22,15 +24,15 @@ pub struct Weapon {
     // Define weapon properties
 }
 
-impl Item for Weapon {
-    fn get_id(&self) -> u32 {
-        self.id
-    }
-    // Implement other methods
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-}
+// impl Item for Weapon {
+//     fn get_id(&self) -> u32 {
+//         self.id
+//     }
+
+//     fn get_type(&self) -> ItemType {
+//         ItemType::Weapon
+//     }
+// }
 
 #[derive(Debug, Clone)]
 pub struct Armor {
@@ -38,15 +40,15 @@ pub struct Armor {
     // Define armor properties
 }
 
-impl Item for Armor {
-    fn get_id(&self) -> u32 {
-        self.id
-    }
-    // Implement other methods
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-}
+// impl Item for Armor {
+//     fn get_id(&self) -> u32 {
+//         self.id
+//     }
+
+//     fn get_type(&self) -> ItemType {
+//         ItemType::Armor
+//     }
+// }
 
 #[derive(Debug, Clone)]
 pub struct PassiveEquipable {
@@ -54,15 +56,15 @@ pub struct PassiveEquipable {
     // Define passive equipable properties
 }
 
-impl Item for PassiveEquipable {
-    fn get_id(&self) -> u32 {
-        self.id
-    }
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-    // Implement other methods
-}
+// impl Item for PassiveEquipable {
+//     fn get_id(&self) -> u32 {
+//         self.id
+//     }
+
+//     fn get_type(&self) -> ItemType {
+//         ItemType::PassiveEquipable
+//     }
+// }
 
 #[derive(Debug, Clone)]
 pub struct Consumable {
@@ -70,12 +72,12 @@ pub struct Consumable {
     // Define consumable properties
 }
 
-impl Item for Consumable {
-    fn get_id(&self) -> u32 {
-        self.id
-    }
-    // Implement other methods
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-}
+// impl Item for Consumable {
+//     fn get_id(&self) -> u32 {
+//         self.id
+//     }
+
+//     fn get_type(&self) -> ItemType {
+//         ItemType::Consumable
+//     }
+// }
