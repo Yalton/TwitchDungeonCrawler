@@ -1,17 +1,17 @@
-use dungeon_core::LobbyServer;
-
-// #[derive(Debug)]
-// struct DungeonInner {}
+use dungeon_core::server::Instance;
 
 #[derive(Debug, Clone)]
 pub struct Dungeon {
-    lobby: LobbyServer,
-    // inner: Arc<DungeonInner>,
+    instance: Instance,
 }
 
 impl Dungeon {
     pub fn new() -> Self {
-        let lobby = LobbyServer::default();
-        Self { lobby }
+        let instance = Instance::default();
+        Self { instance }
+    }
+
+    pub fn instance(&self) -> Instance {
+        self.instance.clone()
     }
 }

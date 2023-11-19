@@ -1,7 +1,7 @@
 use std::net::SocketAddr;
 
-use axum::extract::ws::{WebSocket, WebSocketUpgrade};
 use axum::extract::{ConnectInfo, State};
+use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::response::Response;
 
 use crate::service::Dungeon;
@@ -18,11 +18,9 @@ pub async fn websocket(
     ws.on_upgrade(move |socket| handle_socket(socket, addr, game))
 }
 
-// async fn register() -> Result<()> {
-//     Ok(())
-// }
-
 /// Websocket state-machine (one will be spawned per connection).
-async fn handle_socket(socket: WebSocket, who: SocketAddr, game: Dungeon) {
-    todo!()
+async fn handle_socket(mut socket: WebSocket, who: SocketAddr, game: Dungeon) {
+    let room = game.instance().room(0).map(|x| serde_json::to_string(x).ok()).flatten().unwrap();
+    socket.send(Message::Text(room)).await.unwrap();
+    // todo!()
 }

@@ -1,43 +1,58 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use lobby::Lobby;
+use rand::random;
 
-mod lobby;
+use crate::layout::{MapBuffer, Room, SquareGenerator};
+use crate::utility::Generator;
 
-#[derive(Debug, Clone, Hash, Eq, PartialEq)]
+#[derive(Debug, Clone)]
 pub struct Username(Arc<String>);
 
-impl<T: AsRef<str>> From<T> for Username {
-    fn from(value: T) -> Self {
-        Username(Arc::new(value.as_ref().to_string()))
+#[derive(Debug, Clone, Default)]
+pub struct Settings {
+    pub seed: Option<u64>,
+}
+
+pub type RoomId = usize;
+
+#[derive(Debug)]
+struct InstanceInner {
+    // TODO: Cache serialized.
+    pub rooms: HashMap<RoomId, Room>,
+}
+
+#[derive(Debug, Clone)]
+pub struct Instance {
+    inner: Arc<InstanceInner>,
+}
+
+impl Instance {
+    pub fn new<T>(mut generator: T, settings: Settings) -> Self
+        where
+            T: Generator<MapBuffer>,
+    {
+        let seed = settings.seed.unwrap_or_else(random::<u64>);
+        let buffer = generator.generate(seed);
+
+        let inner = Arc::new(InstanceInner {
+            rooms: buffer.rooms().into_iter().enumerate().collect()
+        });
+
+        Self {
+            inner,
+        }
+    }
+
+    pub fn room(&self, id: RoomId) -> Option<&Room> {
+        self.inner.rooms.get(&id)
     }
 }
 
-#[derive(Debug, Clone, Hash, Eq, PartialEq)]
-pub struct LobbyId(Arc<String>);
-
-impl<T: AsRef<str>> From<T> for LobbyId {
-    fn from(value: T) -> Self {
-        LobbyId(Arc::new(value.as_ref().to_string()))
-    }
-}
-
-#[derive(Debug, Default, Clone)]
-pub struct LobbyServer {
-    lobbies: HashMap<LobbyId, Lobby>, // inner
-}
-
-impl LobbyServer {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn connect(&mut self, id: LobbyId, username: Username) -> Result<bool, ()> {
-        todo!()
-    }
-
-    pub fn disconnect(&mut self, id: LobbyId, username: Username) {
-        todo!()
+impl Default for Instance {
+    fn default() -> Self {
+        let settings = Settings::default();
+        let generator = SquareGenerator::new((100, 100).into(), 10);
+        Instance::new(generator, settings)
     }
 }
