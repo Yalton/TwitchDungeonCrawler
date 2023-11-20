@@ -1,5 +1,5 @@
-// import { useState, useEffect } from "react";
-// import useWebSocket from "react-use-websocket";
+import { useState, useEffect } from "react";
+import useWebSocket from "react-use-websocket";
 import {
   QueryClient,
   QueryClientProvider,
@@ -7,60 +7,51 @@ import {
 } from "@tanstack/react-query";
 import { Stage } from "@pixi/react";
 import Room  from "./Room"
-
-// import reactLogo from "/react.svg";
-// import viteLogo from "/vite.svg";
+import {TileData} from "./Tile";
 
 
-// const spritesData = [
-//   { x: 0, y: 0, id: 0 },
-//   { x: 1, y: 0, id: 1 },
-//   { x: 2, y: 0, id: 1 },
-//   { x: 3, y: 0, id: 1 },
-// ];
 
-const roomSize = 5; // Internal room size (5x5)
-const totalSize = roomSize + 2; // Total grid size including walls
+// const roomSize = 5; // Internal room size (5x5)
+// const totalSize = roomSize + 2; // Total grid size including walls
 
 
-const generateRoomData = () => {
-  let data = [];
-  for (let y = 0; y < totalSize; y++) {
-    for (let x = 0; x < totalSize; x++) {
-      // Determine if it's a wall or floor tile
-      const isWall = x === 0 || y === 0 || x === totalSize - 1 || y === totalSize - 1;
-      data.push({ x, y, id: isWall ? 2 : 1 });
-    }
-  }
-  return data;
-};
+// const generateRoomData = () => {
+//   let data = [];
+//   for (let y = 0; y < totalSize; y++) {
+//     for (let x = 0; x < totalSize; x++) {
+//       // Determine if it's a wall or floor tile
+//       const isWall = x === 0 || y === 0 || x === totalSize - 1 || y === totalSize - 1;
+//       data.push({ x, y, id: isWall ? 2 : 1 });
+//     }
+//   }
+//   return data;
+// };
 
-const spritesData = generateRoomData();
-
-
+// const spritesData = generateRoomData();
 
 
 // Main Game component
 const Game = () => {
-  // const WS_URL = "ws://backend-url/websocket"; // Replace with your WebSocket URL
-  // const [spritesData, setSpritesData] = useState<TileData[]>([]);
+  const WS_URL = "ws://127.0.0.1:3000/websocket"; // Replace with your WebSocket URL
+  const [spritesData, setSpritesData] = useState<TileData[]>([]);
 
-  // // WebSocket hook
-  // const { sendMessage, lastMessage } = useWebSocket(WS_URL, {
-  //   onOpen: () => console.log("Connected to WebSocket"),
-  //   // Add other WebSocket event handlers as needed
-  // });
+  // WebSocket hook
+  const { sendMessage, lastMessage } = useWebSocket(WS_URL, {
+    onOpen: () => console.log("Connected to WebSocket"),
+    onMessage: (message) => {console.log(message)}
+    // Add other WebSocket event handlers as needed
+  });
 
-  // // Handle incoming WebSocket messages
-  // useEffect(() => {
-  //   if (lastMessage !== null) {
-  //     // Parse the JSON message and update state
-  //     const data = JSON.parse(lastMessage.data);
-  //     if (data.spritesData) {
-  //       setSpritesData(data.spritesData);
-  //     }
-  //   }
-  // }, [lastMessage]);
+  // Handle incoming WebSocket messages
+  useEffect(() => {
+    if (lastMessage !== null) {
+      // Parse the JSON message and update state
+      const data = JSON.parse(lastMessage.data);
+      if (data.spritesData) {
+        setSpritesData(data.spritesData);
+      }
+    }
+  }, [lastMessage]);
 
   const width = window.innerWidth;
   const height = window.innerHeight;

@@ -20,7 +20,15 @@ pub async fn websocket(
 
 /// Websocket state-machine (one will be spawned per connection).
 async fn handle_socket(mut socket: WebSocket, who: SocketAddr, game: Dungeon) {
-    let room = game.instance().room(0).map(|x| serde_json::to_string(x).ok()).flatten().unwrap();
-    socket.send(Message::Text(room)).await.unwrap();
+    let room = game.instance().room(0).map(|x| serde_json::to_string(x).ok()).flatten();
+    println!("err1{}", room.is_none());
+
+    let mssg = socket.send(Message::Text(room.unwrap())).await;
+    println!("err2{}", mssg.is_err());
     // todo!()
 }
+
+// movement [1, -2]
+// iteraction [-1, 0]
+// combat []
+// check_position [x, y]
