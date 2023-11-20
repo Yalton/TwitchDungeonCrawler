@@ -15,22 +15,26 @@ const Game = () => {
   const [spritesData, setSpritesData] = useState<TileData[]>([]);
 
   // WebSocket hook
-  const { sendMessage, lastMessage } = useWebSocket(WS_URL, {
+  const { } = useWebSocket(WS_URL, {
     onOpen: () => console.log("Connected to WebSocket"),
-    onMessage: (message) => {console.log(message)}
+    onMessage: (message) => {console.log(message)
+      console.log(JSON.parse(message.data).Tiles)
+      setSpritesData(JSON.parse(message.data).Tiles);
+    }
+
     // Add other WebSocket event handlers as needed
   });
 
   // Handle incoming WebSocket messages
-  useEffect(() => {
-    if (lastMessage !== null) {
-      // Parse the JSON message and update state
-      const data = JSON.parse(lastMessage.data);
-      if (data.spritesData) {
-        setSpritesData(data.spritesData);
-      }
-    }
-  }, [lastMessage]);
+  // useEffect(() => {
+  //   if (lastMessage !== null) {
+  //     // Parse the JSON message and update state
+  //     const data = JSON.parse(lastMessage.data);
+  //     if (data.spritesData) {
+  //       setSpritesData(data.spritesData);
+  //     }
+  //   }
+  // }, [lastMessage]);
 
   const width = window.innerWidth;
   const height = window.innerHeight;

@@ -4,7 +4,7 @@ use std::ops::ControlFlow;
 use axum::extract::{ConnectInfo, State};
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::response::Response;
-use futures_util::StreamExt;
+use futures_util::{StreamExt, SinkExt};
 
 use dungeon_core::server::Username;
 
@@ -23,10 +23,11 @@ pub async fn websocket(
 }
 
 /// Websocket state-machine (one will be spawned per connection).
-async fn handle_socket(mut socket: WebSocket, who: SocketAddr, game: Dungeon) {
+async fn handle_socket(socket: WebSocket, who: SocketAddr, game: Dungeon) {
+    let username = Username::from("foo");
     let (mut writer, mut reader) = socket.split();
-    let mut events = game.instance().connect(Username::from("foo"));
-
+    let mut events = game.instance().connect(username.clone());
+    game.instance().send_tiles(username);
     loop {
         tokio::select! {
              v = reader.next() => {
@@ -39,6 +40,8 @@ async fn handle_socket(mut socket: WebSocket, who: SocketAddr, game: Dungeon) {
             },
              v = events.recv() => {
                 let event = v.unwrap();
+                let json = serde_json::to_string(&event).expect("should not panic");
+                writer.send(Message::Text(json)).await.unwrap();
                 // TODO: Send the event back.
             },
         }
@@ -49,7 +52,10 @@ async fn handle_socket(mut socket: WebSocket, who: SocketAddr, game: Dungeon) {
 
 fn handle_user_command(message: Option<Message>, game: Dungeon) -> ControlFlow<(), ()> {
     match message {
-        Message::Close(_) => ControlFlow::Break(()),
-        _ => ControlFlow::Continue(()),
+        // Some(Message::Text(x)) if x.starts_with("u") => {}
+        Some(Message::Close(_)) => return ControlFlow::Break(()),
+        _ => {},
     }
+
+    ControlFlow::Continue(())
 }

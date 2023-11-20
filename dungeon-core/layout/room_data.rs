@@ -82,6 +82,12 @@ impl Room {
         self.users.remove(&username);
     }
 
+    pub fn update(&mut self, username: Username) {
+        let tx = self.users.get_mut(&username).expect("should be present");
+        let tiles = self.tiles.iter().map(|t| t.clone()).collect::<Vec<Tile>>();
+        tx.send(Event::Tiles(tiles)).expect("should not overfill");
+    }
+
     pub fn builder() -> RoomBuilder {
         RoomBuilder::new()
     }

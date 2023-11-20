@@ -41,3 +41,5 @@ const Player = () => {
       <Entity x={playerPosition.x} y={playerPosition.y} id={1} />
     );
   };
+
+export default Player; 

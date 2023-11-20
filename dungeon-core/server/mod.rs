@@ -57,26 +57,35 @@ impl Instance {
 
     pub fn connect(&self, username: Username) -> Receiver<Event> {
         let mut lock = self.inner.lock().expect("should not be held");
-        lock.users.push(username.clone());
+        lock.users.insert(username.clone());
 
-        let mut room = lock.rooms.get_mut(&0).unwrap();
+        // TODO: Get room id.
+        let room = lock.rooms.get_mut(&0).unwrap();
         room.spawn(username)
     }
-
 
     pub fn disconnect(&self, username: Username) {
         let mut lock = self.inner.lock().expect("should not be held");
 
-        let mut room = lock.rooms.get_mut(&0).unwrap();
+        // TODO: Get room id.
+        let room = lock.rooms.get_mut(&0).unwrap();
         room.despawn(username.clone());
         lock.users.remove(&username);
     }
+
+    pub fn send_tiles(&self, username: Username)
+    {
+        let mut lock = self.inner.lock().expect("should not be held");
+        // TODO: Get room id.
+        let room = lock.rooms.get_mut(&0).unwrap();
+        room.update(username)
+    }
+
 }
 
 impl Default for Instance {
     fn default() -> Self {
-        let settings = Settings::default();
-        let generator = SquareGenerator::new((100, 100).into(), 10);
-        Instance::new(generator, settings)
+        let gen = SquareGenerator::new((100, 100).into(), 10);
+        Instance::new(gen, Settings::default())
     }
 }
