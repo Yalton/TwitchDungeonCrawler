@@ -1,8 +1,12 @@
 use std::net::SocketAddr;
+use std::ops::ControlFlow;
 
 use axum::extract::{ConnectInfo, State};
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::response::Response;
+use futures_util::StreamExt;
+
+use dungeon_core::server::Username;
 
 use crate::service::Dungeon;
 
@@ -20,15 +24,32 @@ pub async fn websocket(
 
 /// Websocket state-machine (one will be spawned per connection).
 async fn handle_socket(mut socket: WebSocket, who: SocketAddr, game: Dungeon) {
-    let room = game.instance().room(0).map(|x| serde_json::to_string(x).ok()).flatten();
-    println!("err1{}", room.is_none());
+    let (mut writer, mut reader) = socket.split();
+    let mut events = game.instance().connect(Username::from("foo"));
 
-    let mssg = socket.send(Message::Text(room.unwrap())).await;
-    println!("err2{}", mssg.is_err());
-    // todo!()
+    loop {
+        tokio::select! {
+             v = reader.next() => {
+                // TODO: Handler error.
+                let message = v.transpose().ok().flatten();
+                let control = handle_user_command(message, game.clone());
+                if matches!(control, ControlFlow::Break(_)) {
+                    break;
+                }
+            },
+             v = events.recv() => {
+                let event = v.unwrap();
+                // TODO: Send the event back.
+            },
+        }
+    }
+
+    // TODO: Is websocket cancellation safe?
 }
 
-// movement [1, -2]
-// iteraction [-1, 0]
-// combat []
-// check_position [x, y]
+fn handle_user_command(message: Option<Message>, game: Dungeon) -> ControlFlow<(), ()> {
+    match message {
+        Message::Close(_) => ControlFlow::Break(()),
+        _ => ControlFlow::Continue(()),
+    }
+}
