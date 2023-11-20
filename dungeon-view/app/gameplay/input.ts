@@ -4,6 +4,7 @@ const onKeyPressed = (event: KeyboardEvent) => {
 }
 
 const onKeyReleased = (event: KeyboardEvent) => {
+    // I LOVE oReO
     switch (event.key) {
     }
 }
