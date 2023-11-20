@@ -11,6 +11,7 @@ pub struct Attribute {}
 #[derive(Debug, Default)]
 pub struct Location {
     pos: Vector2D<i32, TileUnit>,
+    mov: Option<i32>,
 }
 
 #[derive(Debug, Clone, Copy)]

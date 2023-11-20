@@ -1,3 +1,5 @@
+pub use gen_binary::*;
+pub use gen_square::*;
 pub use map_buffer::*;
 pub use room_data::*;
 pub use tile_data::*;

@@ -47,7 +47,7 @@ impl std::fmt::Display for TileData {
 #[derive(Debug, Clone, Serialize)]
 pub struct Tile {
     pub pos: Vector2D<i32, TileUnit>,
-    pub data: TileData,
+    pub data: TileData, // TODO: Transform into TileId.
 }
 
 impl Tile {
