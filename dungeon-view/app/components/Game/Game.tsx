@@ -9,27 +9,6 @@ import { Stage } from "@pixi/react";
 import Room  from "./Room"
 import {TileData} from "./Tile";
 
-
-
-// const roomSize = 5; // Internal room size (5x5)
-// const totalSize = roomSize + 2; // Total grid size including walls
-
-
-// const generateRoomData = () => {
-//   let data = [];
-//   for (let y = 0; y < totalSize; y++) {
-//     for (let x = 0; x < totalSize; x++) {
-//       // Determine if it's a wall or floor tile
-//       const isWall = x === 0 || y === 0 || x === totalSize - 1 || y === totalSize - 1;
-//       data.push({ x, y, id: isWall ? 2 : 1 });
-//     }
-//   }
-//   return data;
-// };
-
-// const spritesData = generateRoomData();
-
-
 // Main Game component
 const Game = () => {
   const WS_URL = "ws://127.0.0.1:3000/websocket"; // Replace with your WebSocket URL
