@@ -3,10 +3,9 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use serde::Serialize;
-
 pub use instance::*;
 pub use lobby::*;
+use serde::Serialize;
 
 mod instance;
 mod lobby;
@@ -109,4 +108,13 @@ impl ServerList {
     pub fn find_server(&self, settings: ()) -> Vec<ServerId> {
         todo!()
     }
+}
+
+
+#[derive(Debug, Clone)]
+pub struct HeroData {}
+
+#[derive(Debug, Clone)]
+pub struct Instance {
+    players: HashMap<Username, (bool, Arc<Room>)>,
 }

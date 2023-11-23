@@ -20,7 +20,7 @@ services:
 
 networks:
   dungeon-net:
-    driver: overlay
+    driver: bridge
 
 volumes:
   postgres_data:

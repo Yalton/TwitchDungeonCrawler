@@ -3,8 +3,13 @@ use std::collections::HashMap;
 use euclid::Vector2D;
 use hecs::World;
 use serde::Serialize;
+use tokio::sync::broadcast::{channel, Receiver, Sender};
 
+use crate::entity::Event;
 use crate::layout::{Tile, TileData, TileUnit};
+use crate::server::Username;
+
+// use std::sync::mpsc::{channel, Receiver, Sender};
 
 #[derive(Debug, Default)]
 pub struct RoomBuilder {
@@ -44,13 +49,15 @@ impl RoomBuilder {
 #[derive(Debug, Serialize)]
 pub struct Room {
     tiles: Vec<Tile>,
+    #[serde(skip_serializing)]
+    users: HashMap<Username, Sender<Event>>,
     // TODO: Custom serde serialize?
     // #[serde(skip_serializing)]
     // world: World,
 }
 
 impl Room {
-    fn new<T: Iterator<Item = Tile>>(tile: T) -> Self {
+    fn new<T: Iterator<Item=Tile>>(tile: T) -> Self {
         let mut tiles: Vec<_> = tile.collect();
         tiles.sort_by(|lhs, rhs| {
             let by_x = || lhs.pos.x.cmp(&rhs.pos.x);
@@ -59,7 +66,26 @@ impl Room {
         });
 
         let world = World::new();
-        Self { tiles }
+        let users = HashMap::default();
+        Self { tiles, users }
+    }
+
+    pub fn spawn(&mut self, username: Username) -> Receiver<Event> {
+        // TODO: Create entity.
+        let (sender, receiver) = channel(100);
+        self.users.insert(username, sender);
+        receiver
+    }
+
+    pub fn despawn(&mut self, username: Username) {
+        // TODO: Remove entity.
+        self.users.remove(&username);
+    }
+
+    pub fn update(&mut self, username: Username) {
+        let tx = self.users.get_mut(&username).expect("should be present");
+        let tiles = self.tiles.iter().map(|t| t.clone()).collect::<Vec<Tile>>();
+        tx.send(Event::Tiles(tiles)).expect("should not overfill");
     }
 
     pub fn builder() -> RoomBuilder {

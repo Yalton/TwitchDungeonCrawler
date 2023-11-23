@@ -10,6 +10,7 @@ import {
 
 import App from './components/App/App';
 import Home from './components/Home/Home';
+import Lobby from './components/Lobby/Lobby';
 import Game from './components/Game/Game';
 
 const root = document.getElementById('root')!;
@@ -19,6 +20,7 @@ ReactDOM.createRoot(root).render((
       <App>
         <Routes>
           <Route path="/" element={<Home/>}/>
+          <Route path="/lobby" element={<Lobby/>}/>
           <Route path="/game" element={<Game/>}/>
           {/* <Route exact path="/gentiles" component={GenerateTiles}/> */}
         </Routes>
