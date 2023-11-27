@@ -23,7 +23,7 @@ tower-http = { version = "0.4.4", features = ["request-id", "compression-gzip", 
 
 tracing = { version = "0.1.40" }
 tracing-subscriber = { version = "0.3.17", features = ["env-filter"] }
-serde = { version = "1.0.192", features = ["derive"] }
+serde = { version = "1.0.193", features = ["derive"] }
 serde_json = { version = "1.0.108" }
 anyhow = { version = "1.0.75" }
 argon2 = { version = "0.5.2", features = ["std"] }
