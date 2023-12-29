@@ -1,20 +1,10 @@
-<<<<<<< HEAD
-// import { useState } from "react";
-=======
 import { useState, useEffect } from "react";
->>>>>>> 04aa3d39c42ce46e81faf12924969aa755dcb562
 import useWebSocket from "react-use-websocket";
 import {
   QueryClient,
   QueryClientProvider,
   // useQuery,
 } from "@tanstack/react-query";
-<<<<<<< HEAD
-import { Stage, Container, Sprite } from "@pixi/react";
-
-// import reactLogo from "/react.svg";
-// import viteLogo from "/vite.svg";
-=======
 import { Stage } from "@pixi/react";
 import Room  from "./Room"
 import {TileData} from "./Tile";
@@ -23,7 +13,6 @@ import {TileData} from "./Tile";
 const Game = () => {
   const WS_URL = "ws://127.0.0.1:3000/websocket"; // Replace with your WebSocket URL
   const [spritesData, setSpritesData] = useState<TileData[]>([]);
->>>>>>> 04aa3d39c42ce46e81faf12924969aa755dcb562
 
   // WebSocket hook
   const { } = useWebSocket(WS_URL, {
@@ -33,20 +22,7 @@ const Game = () => {
       setSpritesData(JSON.parse(message.data).Tiles);
     }
 
-<<<<<<< HEAD
-function Game() {
-  let width = window.innerWidth;
-  let height = window.innerHeight;
-  const WS_URL = "ws://127.0.0.1:3000/websocket";
-  // const [isSignedIn, setIsSignedIn] = useState(false); // State to track if user is signed in
-  // const [count, setCount] = useState(0)
-  const {} = useQuery({
-    queryKey: ["repoData"],
-    queryFn: () =>
-      fetch("ws://127.0.0.1:3000/status").then((res) => res.json()),
-=======
     // Add other WebSocket event handlers as needed
->>>>>>> 04aa3d39c42ce46e81faf12924969aa755dcb562
   });
 
   // Handle incoming WebSocket messages
