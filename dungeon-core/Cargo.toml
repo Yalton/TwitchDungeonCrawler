@@ -15,7 +15,7 @@ load = []
 [dependencies]
 tokio = { version = "1.34.0", features = ["sync"] }
 
-serde = { version = "1.0.192", features = ["derive", "rc"] }
+serde = { version = "1.0.195", features = ["derive", "rc"] }
 array2d = { version = "0.3.0", features = ["serde"] }
 euclid = { version = "0.22.9", features = ["serde"] }
 hecs = { version = "0.10.4", features = ["macros", "serde"] }
